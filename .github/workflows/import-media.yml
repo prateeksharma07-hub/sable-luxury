@@ -1,0 +1,29 @@
+name: Import SABLE media
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-media.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Download and verify the original campaign archive
+        run: |
+          curl --fail --location --retry 2 'https://d2ol7oe51mr4n9.cloudfront.net/user_3N3avgcImXMslaW3LBoDeLzEK94/b365af7b-d43c-4ff5-846e-279775b82a90.zip' -o /tmp/sable.zip
+          echo '4d12663b0d71171443a107327b663ecff1c89b889f98643e4ba73f7bfdf3eb8e  /tmp/sable.zip' | sha256sum -c -
+          unzip -o /tmp/sable.zip 'public/assets/*'
+          test -s public/assets/film.mp4
+          test -s public/assets/boot-turn/39.webp
+      - name: Commit imported assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add original SABLE photography and motion assets'
+            git push origin HEAD:main
+          fi
