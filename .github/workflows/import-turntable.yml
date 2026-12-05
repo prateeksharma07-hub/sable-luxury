@@ -1,0 +1,27 @@
+name: Import SABLE turntable draft
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-turntable.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and unpack draft frames
+        run: |
+          curl -fL --retry 2 'https://d2ol7oe51mr4n9.cloudfront.net/user_3N3avgcImXMslaW3LBoDeLzEK94/0a458935-0774-4772-97bd-5cbeb4ad47cd.zip' -o /tmp/turntable.zip
+          echo '9d6a58004ad19086e12da81a085557a5fdf5559116e2879e316943c199108046  /tmp/turntable.zip' | sha256sum -c -
+          unzip -o /tmp/turntable.zip 'public/assets/rosette360/*'
+          test "$(find public/assets/rosette360 -name '*.webp' | wc -l)" = 36
+      - name: Commit frames
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/rosette360
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add 36 scroll-scrubbed turntable atlases'
+            git push origin HEAD:main
+          fi
