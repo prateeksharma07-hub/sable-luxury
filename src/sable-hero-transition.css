@@ -1,0 +1,8 @@
+/* SABLE V3 / 01 — THE AWAKENING */
+.hero.instinct-motion[data-phase="idle"] .hero-first{animation:none;scale:1;opacity:1;transform-origin:60% 42%;will-change:transform,filter}
+.hero.instinct-motion .instinct-letter{display:inline-block;will-change:transform,opacity}
+.hero.instinct-motion .instinct-wipe{position:absolute;inset:0;background:#004332;z-index:3;pointer-events:none;visibility:hidden;clip-path:circle(0 at 0 0);will-change:clip-path;contain:paint}
+.hero.instinct-motion:not([data-phase="idle"]) .instinct-wipe{visibility:hidden!important}
+.hero.instinct-motion:not([data-phase="idle"]) .hero-first{transform:none!important;filter:none!important}
+@media(max-width:700px){.hero.instinct-motion[data-phase="idle"] .hero-first{transform-origin:58% 34%}}
+@media(prefers-reduced-motion:reduce){.instinct-wipe{display:none!important}.instinct-letter{transform:none!important;opacity:1!important}}

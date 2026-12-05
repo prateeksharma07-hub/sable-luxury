@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import './sable.css';
 import { heroMarkup, mountHero } from './sable-hero';
 import { mountScroll } from './sable-scroll';
+import { mountHeroTransition } from './sable-hero-transition';
+import './sable-hero-transition.css';
 const pair='/assets/pair.webp';
 const walk='/assets/walk.webp';
 const portrait='/assets/portrait.webp';
@@ -17,7 +19,7 @@ export default function Sable(){
  useEffect(()=>{if(page.current)return mountScroll(page.current)},[]);
  const [selected,setSelected]=useState(0);const [size,setSize]=useState('');const [bag,setBag]=useState<string[]>([]);
  const [bagOpen,setBagOpen]=useState(false);const [email,setEmail]=useState('');const [signed,setSigned]=useState(false);const [error,setError]=useState('');
- useEffect(()=>{const el=hero.current;if(!el)return;return mountHero(el)},[]);
+ useEffect(()=>{const el=hero.current;if(!el)return;const disposeFilm=mountHero(el);const disposeTransition=mountHeroTransition(el);return()=>{disposeTransition();disposeFilm()}},[]);
  useEffect(()=>{try{const b=localStorage.getItem('sable-bag');if(b)setBag(JSON.parse(b));setSigned(!!localStorage.getItem('sable-drop02'));}catch{}},[]);
  function saveBag(next:string[]){setBag(next);try{localStorage.setItem('sable-bag',JSON.stringify(next))}catch{}}
  function add(){if(!size){setError('Select your EU size first.');return}setError('');saveBag([...bag,size]);setBagOpen(true)}
