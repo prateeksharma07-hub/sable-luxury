@@ -90,3 +90,9 @@ Measured on the unmodified production build (`npm run build` → `vite preview` 
 - **Before → After:**
   - Desktop `UpdateLayoutTree`: `239.2 ms` → **`135.6 ms`**, `FunctionCall`: `544.2 ms` → **`331.9 ms`**, `LongTasks`: `0`.
   - Mobile 4× CPU `avgFps`: `34.4` → **`38.5` FPS**, `CLS`: `0.0198` → **`0.0097`**, `UpdateLayoutTree`: `807.4 ms` → **`430.0 ms`** (`-47%`), `Paint`: `426.6 ms` → **`253.4 ms`** (`-41%`), `FunctionCall`: `1,829.5 ms` → **`1,158.4 ms`** (`-37%`).
+
+### Fix 4 — Turntable 24-Frame `createImageBitmap`, Coalesced RAF Draw & Static Floor Shadow (`RosetteTurntable.tsx`, `sable-turntable.css`)
+- **Change:** Reduced turntable frames from 36 to 24 evenly spaced angles (`-33%`), decoded frames off-main-thread with `createImageBitmap`, coalesced canvas draws via `requestAnimationFrame`, capped DPR at `2`, and replaced live `<canvas>` `filter: drop-shadow` with a static radial floor shadow (`.turn-center::after`).
+- **Before → After:**
+  - Desktop `avgFps`: `54.7` → **`58.5` FPS** (`p95Fps`: `30.0` → **`59.5` FPS**), `Img` transfer: `1,823.5 KB` → **`1,340.0 KB`**.
+  - Mobile 4× CPU `avgFps`: `38.5` → **`45.7` FPS**, `LongTasks`: `33 (3,073 ms)` → **`21 (1,542 ms)`** (`-50%`), `dropped50`: `27` → **`10`**.
