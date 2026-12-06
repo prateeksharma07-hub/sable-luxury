@@ -113,9 +113,11 @@ export function mountScroll(root: HTMLElement) {
  }
 
  const pickLoopSrc = (v: HTMLVideoElement) => {
+  const mp4 = v.dataset.loop || '';
+  if (mp4 && v.canPlayType('video/mp4; codecs="avc1.42E01E"')) return mp4;
   const webm = v.dataset.loopWebm;
   if (webm && v.canPlayType('video/webm; codecs="vp9"')) return webm;
-  return v.dataset.loop || '';
+  return mp4 || webm || '';
  };
 
  function configure() {

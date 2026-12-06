@@ -96,3 +96,38 @@ Measured on the unmodified production build (`npm run build` → `vite preview` 
 - **Before → After:**
   - Desktop `avgFps`: `54.7` → **`58.5` FPS** (`p95Fps`: `30.0` → **`59.5` FPS**), `Img` transfer: `1,823.5 KB` → **`1,340.0 KB`**.
   - Mobile 4× CPU `avgFps`: `38.5` → **`45.7` FPS**, `LongTasks`: `33 (3,073 ms)` → **`21 (1,542 ms)`** (`-50%`), `dropped50`: `27` → **`10`**.
+
+### Fix 5 — Remove Expensive Paint Filters, Sync `lagSmoothing(0)` & Prefer H.264 Loop Video (`sable.css`, `sable-showcase.css`, `sable-hero-transition.ts`, `sable-hero-transition.css`, `sable-scroll.ts`)
+- **Change:** Replaced full-screen `mix-blend-mode: soft-light` on `.sable:after` with normal-blended `opacity: .032`; removed `backdrop-filter: blur(6px)` and heavy shadows from `.orbit-card`; replaced per-frame `filter: brightness()` on hero posters with compositor `opacity` on `.instinct-darken`; added `autoRaf: false` + `gsap.ticker.lagSmoothing(0)`; preferred smaller H.264 `.mp4` loops (`424 KB` vs `735 KB` WebM) in `sable-scroll.ts`.
+- **Before → After:**
+  - Desktop `avgFps`: `58.5` → **`59.5` FPS** (`p95Fps`: **`59.5` FPS**, `dropped33`: `4` → **`1`**, `dropped50`: **`0`**, `LongTasks`: **`0`**).
+  - Mobile 4× CPU `avgFps`: `45.7` → **`46.1` FPS** (`p95Fps`: `20.0` → **`29.9` FPS**, `dropped33`: `25` → **`20`**), `Video` transfer: `1,609.0 KB` → **`1,344.0 KB`**.
+
+---
+
+## Step 4: Final Verification (Before vs After)
+
+| Metric | Baseline (Before) | Final (`perf-fix`) | Target |
+|---|---:|---:|---:|
+| **Desktop Scroll Avg FPS (`1440×900`)** | 53.7 FPS | **59.5 FPS** | 55–60 FPS |
+| **Desktop 95th-pct Low FPS** | 30.0 FPS | **59.5 FPS** | — |
+| **Desktop Dropped Frames (>33.4 ms)** | 5 | **1** | Minimize |
+| **Desktop Long Tasks** | 2 (`109 ms`) | **0 (`0 ms`)** | 0 |
+| **Desktop Scroll CLS** | 6.6696 | **0.0286** | ~0 |
+| **Mobile Scroll Avg FPS (`390×844` @ 4× CPU)** | 35.6 FPS | **46.1 FPS** | 45+ FPS |
+| **Mobile 95th-pct Low FPS (@ 4× CPU)** | 12.0 FPS | **29.9 FPS** | — |
+| **Mobile Dropped Frames (>33.4 ms / >50 ms)** | 44 / 31 | **20 / 11** | Minimize |
+| **Mobile Long Tasks (>50 ms @ 4× CPU)** | 37 (`3,090 ms`) | **22 (`1,595 ms`)** | Minimize |
+| **Mobile Scroll CLS** | 3.7615 | **0.0130** | ~0 |
+| **Mobile Trace `Layout` / `FunctionCall`** | 468.8 / 2,540.2 ms | **143.8 / 1,243.8 ms** | Minimize |
+| **Image / Video Transfer (Mobile)** | 1,785.4 / 1,609.0 KB | **1,300.5 / 1,344.0 KB** | Minimize |
+| **Lighthouse Mobile (Perf / A11y / BP / SEO)** | 99 / 100 / 100 / 100 | **99 / 100 / 100 / 100** | 85+ Perf |
+| **Lighthouse TBT** | 80 ms | **40 ms** | Low |
+| **Console / Page Errors** | 0 / 0 | **0 / 0** | 0 |
+| **Horizontal Overflow (`1440px` / `390px`)** | `false` / `false` | **`false` / `false`** | `false` |
+
+### Edge Cases Verified
+- **`prefers-reduced-motion: reduce`:** Hero opens directly on resting last frame (`data-phase="end"`), `0` `.pin-spacer` elements, `.scroll-motion` and `.instinct-motion` disabled, `0` errors.
+- **Fast scroll up/down:** Full scroll pass down and rapid scroll-back completed with `0` console/page errors.
+- **Resize during scroll (`1440×900` → `390×844` → `1440×900`):** `0` horizontal overflow at both viewports, `0` errors.
+- **Tab switching (`visibilitychange`):** Backgrounding and returning completed cleanly with `0` errors, carousel/contact-line RAF loops pause on `document.hidden`.
