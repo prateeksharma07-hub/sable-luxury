@@ -234,3 +234,9 @@
 }
 
 .hero[data-resting="idle"] .hero-first{animation:none}
+
+/* HERO / Film cuts dissolve at a measured pace */
+.hero-stage .film{transition:opacity .8s cubic-bezier(.22,.61,.36,1)}
+.hero-stage .hero-copy{transition:opacity .7s ease,visibility 0s linear .7s}
+.hero[data-resting="idle"] .intro-copy,.hero[data-resting="end"] .end-copy{transition:opacity .9s ease,visibility 0s}
+@media(prefers-reduced-motion:reduce){.hero-stage .film,.hero-stage .hero-copy{transition:none!important}}

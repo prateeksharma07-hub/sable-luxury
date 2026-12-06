@@ -24,7 +24,7 @@ export function mountHeroTransition(hero: HTMLElement) {
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
   const state={p:0};
-  const ease=gsap.parseEase('power3.inOut'), clamp=gsap.utils.clamp(0,1);
+  const ease=gsap.parseEase('sine.inOut'), clamp=gsap.utils.clamp(0,1);
   const clearVisuals=()=>{
    posterFirst.style.transform='';
    posterLast.style.transform='';
@@ -58,7 +58,7 @@ export function mountHeroTransition(hero: HTMLElement) {
   };
   paint();
   const animation=gsap.to(state,{p:1,ease:'none',onUpdate:paint,scrollTrigger:{
-   trigger:hero,start:'top top',end:'bottom top',scrub:.8,invalidateOnRefresh:true,onRefresh:()=>{paint()}
+   trigger:hero,start:'top top',end:'bottom top',scrub:1.45,invalidateOnRefresh:true,onRefresh:()=>{paint()}
   }});
   const phaseObserver=new MutationObserver(()=>{paint();if(hero.dataset.phase==='playing'||hero.dataset.phase==='loading')lenis.stop();else lenis.start()});
   phaseObserver.observe(hero,{attributes:true,attributeFilter:['data-phase','data-ready','data-held']});
