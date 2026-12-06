@@ -1,0 +1,240 @@
+/* 03B / CIRCULAR ORBIT CAROUSEL & HANGING CONTACT LINE */
+.orbit-section{
+ position:relative;
+ background:var(--black);
+ color:var(--bone);
+ padding:clamp(44px,6vw,84px) 0 clamp(32px,4vw,56px);
+ overflow:hidden;
+ border-top:1px solid rgba(238,233,221,.12);
+}
+.orbit-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:0 5vw 16px;
+}
+.orbit-head span:last-child{color:rgba(238,233,221,.64)}
+.orbit-stage{
+ position:relative;
+ height:clamp(460px,68svh,680px);
+ width:100%;
+ overflow:hidden;
+ display:grid;
+ place-items:center;
+ touch-action:pan-y;
+ cursor:grab;
+ user-select:none;
+ -webkit-user-select:none;
+}
+.orbit-stage:active{cursor:grabbing}
+.orbit-word{
+ position:absolute;
+ inset:0;
+ display:grid;
+ place-items:center;
+ font-family:Anton,Impact,'Arial Narrow',sans-serif;
+ font-size:clamp(84px,19vw,300px);
+ line-height:.88;
+ letter-spacing:-.04em;
+ text-transform:uppercase;
+ text-align:center;
+ color:transparent;
+ -webkit-text-stroke:1.5px rgba(238,233,221,.22);
+ pointer-events:none;
+ z-index:0;
+ padding:0 4vw;
+ white-space:nowrap;
+}
+.orbit-ring-guide{
+ position:absolute;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ width:min(74vw,860px);
+ height:clamp(140px,24svh,240px);
+ border-radius:50%;
+ border:1px solid rgba(217,171,85,.22);
+ pointer-events:none;
+ z-index:0;
+}
+.orbit-card{
+ position:absolute;
+ left:50%;
+ top:50%;
+ width:clamp(150px,19vw,260px);
+ aspect-ratio:3/4;
+ margin:0;
+ padding:0;
+ border:1px solid rgba(238,233,221,.18);
+ background:#101412;
+ overflow:hidden;
+ will-change:transform,opacity;
+ transform-origin:center center;
+ box-shadow:0 24px 48px rgba(0,0,0,.55);
+}
+.orbit-card[data-active="true"]{
+ border-color:var(--amber);
+ box-shadow:0 30px 64px rgba(0,0,0,.78);
+}
+.orbit-card img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
+ pointer-events:none;
+}
+.orbit-card figcaption{
+ position:absolute;
+ left:10px;
+ right:10px;
+ bottom:10px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding:6px 8px;
+ background:rgba(9,11,10,.78);
+ backdrop-filter:blur(6px);
+ color:var(--bone);
+ font-size:9px;
+ letter-spacing:.09em;
+}
+.orbit-card[data-active="true"] figcaption{border-left:2px solid var(--amber)}
+.orbit-foot{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:16px;
+ padding:14px 5vw 0;
+ flex-wrap:wrap;
+}
+.orbit-meta{display:flex;align-items:baseline;gap:14px}
+.orbit-meta strong{
+ font-family:Anton,Impact,sans-serif;
+ font-size:clamp(22px,2.4vw,32px);
+ letter-spacing:.02em;
+ font-weight:400;
+}
+.orbit-dots{display:flex;gap:8px;align-items:center}
+.orbit-dots button{
+ min-width:32px;
+ height:32px;
+ padding:0 8px;
+ border:1px solid rgba(238,233,221,.22);
+ background:transparent;
+ color:var(--bone);
+ font-family:'Azeret Mono',monospace;
+ font-size:10px;
+ transition:border-color .2s,background-color .2s,color .2s;
+}
+.orbit-dots button[aria-pressed="true"]{
+ border-color:var(--amber);
+ background:var(--amber);
+ color:var(--black);
+}
+
+/* HANGING CONTACT LINE */
+.contact-line-section{
+ position:relative;
+ background:linear-gradient(180deg,#090b0a 0%,#03241b 38%,#004332 100%);
+ color:var(--bone);
+ padding:clamp(36px,5vw,64px) 0 clamp(56px,7vw,92px);
+ overflow:hidden;
+}
+.contact-line-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:0 5vw 14px;
+}
+.contact-line-head span:last-child{color:rgba(238,233,221,.68)}
+.string-stage{
+ position:relative;
+ height:clamp(300px,46svh,440px);
+ width:100%;
+ overflow:hidden;
+ touch-action:pan-y;
+ cursor:grab;
+ user-select:none;
+ -webkit-user-select:none;
+}
+.string-stage:active{cursor:grabbing}
+.string-wire{
+ position:absolute;
+ left:0;
+ top:0;
+ width:100%;
+ height:84px;
+ pointer-events:none;
+ z-index:1;
+}
+.hanging-card{
+ position:absolute;
+ left:0;
+ top:0;
+ width:clamp(145px,17vw,220px);
+ margin:0;
+ padding:18px 8px 10px;
+ background:#eee9dd;
+ color:#090b0a;
+ transform-origin:top center;
+ will-change:transform;
+ box-shadow:0 22px 38px rgba(0,0,0,.46);
+ z-index:2;
+}
+.hanging-clip{
+ position:absolute;
+ left:50%;
+ top:-7px;
+ transform:translateX(-50%);
+ width:12px;
+ height:20px;
+ border:1.5px solid var(--amber);
+ border-radius:3px;
+ background:linear-gradient(180deg,#d9ab55 0%,#79591e 100%);
+ box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.hanging-clip:after{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:2px;
+ transform:translateX(-50%);
+ width:4px;
+ height:4px;
+ border-radius:50%;
+ background:#090b0a;
+}
+.hanging-card img{
+ width:100%;
+ aspect-ratio:4/5;
+ object-fit:cover;
+ display:block;
+ background:#121715;
+ pointer-events:none;
+}
+.hanging-card figcaption{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-top:8px;
+ font-family:'Azeret Mono',monospace;
+ font-size:9px;
+ letter-spacing:.08em;
+ color:#090b0a;
+}
+@media(max-width:700px){
+ .orbit-stage{height:400px}
+ .orbit-word{font-size:clamp(56px,17vw,110px);-webkit-text-stroke-width:1px}
+ .orbit-ring-guide{width:88vw;height:130px}
+ .orbit-card{width:clamp(124px,34vw,170px)}
+ .orbit-card figcaption{display:none}
+ .orbit-dots button{min-width:44px;min-height:44px;height:44px}
+ .string-stage{height:285px}
+ .hanging-card{width:136px;padding:15px 6px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .orbit-dots button{transition:none}
+}

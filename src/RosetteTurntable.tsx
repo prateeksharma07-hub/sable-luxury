@@ -1,12 +1,13 @@
 import {useEffect,useRef} from 'react';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import './sable-turntable.css';
 
 gsap.registerPlugin(ScrollTrigger);
 const colors=[
- {name:'Black Lambskin',spec:'Lambskin',desc:'Tonal rosettes embossed directly into the leather.',bg:'#004332',fg:'#eee9dd',swatch:'#121715'},
- {name:'Bone',spec:'Sole',desc:'A sculptural, chunky sole anchors the silhouette.',bg:'#090b0a',fg:'#eee9dd',swatch:'#eee9dd'},
- {name:'Amber Stitch',spec:'Stitch',desc:'An amber welt accent traces the edge of the construction.',bg:'#eee9dd',fg:'#090b0a',swatch:'#d9ab55'}
+ {name:'Black Lambskin',spec:'Lambskin',desc:'Tonal rosettes pressed directly into full-grain black lambskin.',bg:'#004332',fg:'#eee9dd',swatch:'#121715'},
+ {name:'Bone',spec:'Bone Study',desc:'Unbleached chalk calfskin grounded by a matte obsidian lug sole.',bg:'#090b0a',fg:'#eee9dd',swatch:'#eee9dd'},
+ {name:'Amber Stitch',spec:'Amber Welt',desc:'Hand-waxed amber welt stitching tracing the sculptural sole edge.',bg:'#eee9dd',fg:'#090b0a',swatch:'#d9ab55'}
 ];
 const src=(i:number)=>'/assets/rosette360/'+String(i).padStart(2,'0')+'.webp';
 export function RosetteTurntable(){
@@ -63,7 +64,22 @@ export function RosetteTurntable(){
   };
   const size=()=>{const dpr=Math.min(devicePixelRatio||1,1.5);const w=Math.max(1,Math.round(c.clientWidth*dpr));if(c.width!==w||c.height!==w){c.width=w;c.height=w;lastDraw='';setFrame()}};
   const load=(i:number)=>{if(images[i])return;const im=new Image();images[i]=im;im.onload=()=>{if(!dead){lastDraw='';setFrame()}};im.decoding='async';im.src=src(i)};
-  const loadAll=()=>{if(loaded)return;loaded=true;load(0);for(let i=1;i<36;i++)load(i)};
+  let queueTimer:number|undefined;
+  const loadAll=()=>{
+   if(loaded)return;
+   loaded=true;
+   // Load primary + 6 anchor angles first, then stream remaining frames progressively.
+   const anchors=[0,6,12,18,24,30];
+   anchors.forEach(load);
+   const rest:number[]=[];
+   for(let i=1;i<36;i++)if(!anchors.includes(i))rest.push(i);
+   const pump=()=>{
+    if(dead||rest.length===0)return;
+    for(let k=0;k<4&&rest.length>0;k++)load(rest.shift()!);
+    if(rest.length>0)queueTimer=window.setTimeout(pump,90);
+   };
+   queueTimer=window.setTimeout(pump,120);
+  };
   const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){load(0);if(!mq.matches)loadAll();io.disconnect()}},{rootMargin:'350px'});
   io.observe(el);
   const configure=()=>{
@@ -85,7 +101,7 @@ export function RosetteTurntable(){
   resize=new ResizeObserver(size);resize.observe(c);size();
   mq.addEventListener('change',configure);configure();
   document.fonts?.ready.then(()=>{if(!dead){size();ScrollTrigger.refresh()}});
-  return()=>{dead=true;io.disconnect();resize?.disconnect();mq.removeEventListener('change',configure);anim?.scrollTrigger?.kill();anim?.kill();steps.forEach((s,i)=>s.removeEventListener('click',handlers[i]));images.forEach(im=>{if(im)im.onload=null})};
+  return()=>{dead=true;if(queueTimer!==undefined)window.clearTimeout(queueTimer);io.disconnect();resize?.disconnect();mq.removeEventListener('change',configure);anim?.scrollTrigger?.kill();anim?.kill();steps.forEach((s,i)=>s.removeEventListener('click',handlers[i]));images.forEach(im=>{if(im)im.onload=null})};
  },[]);
  return <section className="rosette-turn" ref={root} aria-label="Rosette Boot colorway study">
   <div className="turn-pin" ref={panel}>
@@ -93,7 +109,7 @@ export function RosetteTurntable(){
    <div className="turn-word" aria-hidden="true">ROSETTE.</div>
    <div className="turn-center"><img className="turn-fallback" src="/assets/boot-turn/00.webp" width="420" height="560" loading="lazy" decoding="async" alt="Black Rosette Boot in profile"/><canvas ref={canvas} width="560" height="560" aria-label="Scroll-controlled Rosette Boot turntable" role="img"/><div className="turn-angle mono" aria-hidden="true"><span data-turn-angle>000°</span><span> / 360°</span></div></div>
    <div className="turn-bottom"><div className="turn-specs">{colors.map((color,i)=><div key={color.name} className={'turn-spec'+(i===0?' is-current':'')} aria-hidden={i!==0}><p className="mono">0{i+1} / {color.spec}</p><h2>{color.name}.</h2><p>{color.desc}</p></div>)}</div>
-    <div className="turn-controls"><div className="turn-options" role="group" aria-label="Concept colorways">{colors.map((color,i)=><button type="button" className="turn-choice" key={color.name} aria-pressed={i===0}><i style={{background:color.swatch}}/><span>{color.name}</span></button>)}</div><p className="mono turn-note">Concept treatments · Drop 01 remains black</p><div className="turn-progress" aria-hidden="true"><i data-turn-progress/></div><span className="turn-hint mono">SCROLL TO ROTATE ↓</span></div>
+    <div className="turn-controls"><div className="turn-options" role="group" aria-label="Concept colorways">{colors.map((color,i)=><button type="button" className="turn-choice" key={color.name} aria-pressed={i===0}><i style={{background:color.swatch}}/><span>{color.name}</span></button>)}</div><p className="mono turn-note">Atelier material studies · Drop 01 issues in Black Lambskin</p><div className="turn-progress" aria-hidden="true"><i data-turn-progress/></div><span className="turn-hint mono">SCROLL TO ROTATE ↓</span></div>
    </div>
   </div>
  </section>
