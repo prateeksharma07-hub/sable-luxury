@@ -188,3 +188,9 @@
 .object-visual{max-width:100%}
 .object-spec p{margin:4px 0 0}
 @media(max-width:700px){.object-layout{min-width:0}.object-text{min-width:0}.story-pin h2{font-size:clamp(48px,16vw,65px)}}
+
+/* HERO / Full-bleed canvas */
+.hero{height:100svh;min-height:0;max-height:none}
+@media(max-width:700px){
+ .hero-stage .hero-first,.hero-stage .hero-last,.hero-stage .film{height:100%;object-position:62% center}
+}
