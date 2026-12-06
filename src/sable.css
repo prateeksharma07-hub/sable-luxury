@@ -180,10 +180,6 @@
 .motion-transition{position:relative;height:clamp(80px,16vw,220px);background:#090b0a;overflow:hidden;isolation:isolate}.motion-transition video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65}.motion-transition:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090b0a,transparent 35%,transparent 65%,#090b0a);pointer-events:none}.motion-transition .chapter-line{top:50%;z-index:2}
 .sable:after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background-image:url('/assets/grain.webp');background-image:image-set(url('/assets/grain.avif') type('image/avif'),url('/assets/grain.webp') type('image/webp'));background-repeat:repeat;opacity:.045;mix-blend-mode:soft-light}
 .bag-overlay{z-index:20}
-.scroll-motion .story-word,.scroll-motion .object-spec{transition:opacity .18s linear}
-.scroll-motion .object-spec{will-change:transform,opacity}
-.scroll-motion .chapter-line{transition:transform .18s linear}
-.scroll-motion .hero-letter{transition:transform .16s linear,opacity .16s linear}
 @media(prefers-reduced-motion:reduce){.sable:after{display:none}.motion-transition{height:40px}.motion-transition video{display:none}.story-pattern{display:none}}
 .product,.melanism,.look{position:relative}
 .sable .motion-transition .chapter-line{opacity:.8}

@@ -73,4 +73,8 @@ Measured on the unmodified production build (`npm run build` → `vite preview` 
 
 ## Step 3: Optimization Log (One Fix at a Time)
 
-*(Populated after each measured step below.)*
+### Fix 1 — Batch Scroll Reads/Writes & Remove Scrubbed CSS Transitions (`src/sable-scroll.ts`, `src/sable.css`)
+- **Change:** Batched all `getBoundingClientRect()` reads before style mutations, skipped offscreen/unchanged writes via memoization, and removed `.18s` CSS transitions from `.story-word` and `.chapter-line`.
+- **Before → After:**
+  - Desktop `avgFps`: `53.7` → **`55.7` FPS** (`Layout`: `124.3 ms` → **`51.3 ms`**, `LongTasks`: `2 (109 ms)` → **`1 (52 ms)`**)
+  - Mobile 4× CPU `Layout`: `468.8 ms` → **`164.5 ms`** (`-65%`), `FunctionCall`: `2,540.2 ms` → **`1,924.9 ms`** (`-24%`), `avgFps`: `35.6` → `35.7` FPS (still blocked by `ScrollTrigger` pinning & offscreen RAF loops).
