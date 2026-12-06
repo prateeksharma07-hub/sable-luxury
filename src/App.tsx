@@ -153,7 +153,7 @@ export default function Sable() {
       SABLE<span>.</span>
      </a>
      <a className="nav-shop" href="#boot">
-      THE ROSETTE BOOT
+      SHOP
      </a>
      <button type="button" onClick={() => setBagOpen(true)}>
       BAG ({bagCount})
