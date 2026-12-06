@@ -194,3 +194,12 @@
 @media(max-width:700px){
  .hero-stage .hero-first,.hero-stage .hero-last,.hero-stage .film{height:100%;object-position:62% center}
 }
+
+/* HERO / Editorial typography */
+.hero-stage .hero-copy h1{font-size:clamp(100px,17vw,270px);line-height:.84;letter-spacing:-.045em;margin:0 0 clamp(22px,3vh,40px)}
+.hero-stage .end-copy h1{font-size:clamp(80px,11vw,185px);line-height:.87}
+@media(max-width:700px){
+ .hero-stage .hero-copy h1{font-size:clamp(78px,23vw,160px)}
+ .hero-stage .end-copy h1{font-size:clamp(52px,14vw,100px)}
+}
+@media(max-height:540px){.hero-stage .hero-copy h1{font-size:clamp(58px,20vh,108px)}}
