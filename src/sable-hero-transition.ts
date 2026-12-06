@@ -10,25 +10,11 @@ export function mountHeroTransition(hero: HTMLElement) {
  const intro=query('[data-intro]'), end=query('[data-end]'), heading=intro.querySelector('h1')!, wake=query('[data-wake]');
  const endCta=end.querySelector<HTMLElement>('.end-actions a')||wake;
  const posterFirst=query('.hero-first'), posterLast=query('.hero-last'), filmEl=query<HTMLVideoElement>('.film'), stage=query('.hero-stage');
- const original=heading.innerHTML;
- const originalLabel=heading.getAttribute('aria-label');
  const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
  let dispose=()=>{};
  function setup(){
   dispose();
   if(mq.matches)return;
-  const text=heading.innerText.replace(/\s+/g,' ').trim();
-  heading.setAttribute('aria-label',text);
-  for(const node of Array.from(heading.childNodes)){
-   if(node.nodeType!==Node.TEXT_NODE)continue;
-   const fragment=document.createDocumentFragment();
-   for(const char of node.textContent||''){
-    const span=document.createElement('span');
-    span.className='instinct-letter';span.setAttribute('aria-hidden','true');span.textContent=char;fragment.append(span);
-   }
-   node.replaceWith(fragment);
-  }
-  const letters=Array.from(heading.querySelectorAll<HTMLElement>('.instinct-letter'));
   const wipe=document.createElement('div');wipe.className='instinct-wipe';wipe.setAttribute('aria-hidden','true');
   const darken=document.createElement('div');darken.className='instinct-darken';darken.setAttribute('aria-hidden','true');
   stage.append(darken,wipe);
@@ -54,7 +40,7 @@ export function mountHeroTransition(hero: HTMLElement) {
    filmEl.style.transform='';
    darken.style.opacity='0';
    end.style.transform='';end.style.opacity='';
-   for(let i=0;i<letters.length;i++){letters[i].style.transform='';letters[i].style.opacity='';}
+   intro.style.transform='';intro.style.opacity='';
    wipe.style.clipPath='circle(0px at '+x+'px '+y+'px)';
    wipe.style.visibility='hidden';
    wipe.style.opacity='0';
@@ -75,19 +61,12 @@ export function mountHeroTransition(hero: HTMLElement) {
     filmEl.style.transform='';
     posterFirst.style.transform=scaleStr;
    }
-   if(phase==='idle'){
-    end.style.transform='';end.style.opacity='';
-    for(let i=0;i<letters.length;i++){
-     const v=ease(clamp((p-.04-i*.013)/.48));
-     letters[i].style.transform='translate3d(0,'+(-115*v)+'%,0)';
-     letters[i].style.opacity=String(1-v);
-    }
-   }else{
-    for(let i=0;i<letters.length;i++){letters[i].style.transform='';letters[i].style.opacity='';}
-    const v=ease(clamp((p-.04)/.5));
-    end.style.transform='translate3d(0,'+(-24*v)+'px,0)';
-    end.style.opacity=String(1-v);
-   }
+   const copy=phase==='idle'?intro:end;
+   const hidden=phase==='idle'?end:intro;
+   hidden.style.transform='';hidden.style.opacity='';
+   const v=ease(clamp((p-.08)/.72));
+   copy.style.transform='translate3d(0,'+(-32*v)+'px,0)';
+   copy.style.opacity=String(1-v);
    const w=ease(clamp((p-.28)/.62));
    wipe.style.clipPath='circle('+(radius*w)+'px at '+x+'px '+y+'px)';
    wipe.style.visibility=w>0?'visible':'hidden';
@@ -108,7 +87,7 @@ export function mountHeroTransition(hero: HTMLElement) {
    phaseObserver.disconnect();window.removeEventListener('resize',onResize);window.removeEventListener('sable:scrollto',onScrollTo);
    animation.scrollTrigger?.kill();animation.kill();gsap.ticker.remove(tick);lenis.off('scroll',onScroll);lenis.destroy();
    clearVisuals();darken.remove();wipe.remove();hero.classList.remove('instinct-motion');
-   heading.innerHTML=original;if(originalLabel===null)heading.removeAttribute('aria-label');else heading.setAttribute('aria-label',originalLabel);
+
   };
  }
  mq.addEventListener('change',setup);setup();
