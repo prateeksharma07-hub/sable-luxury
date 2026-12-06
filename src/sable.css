@@ -232,3 +232,5 @@
  .hero-stage .shade,.hero[data-resting=end] .shade{background:linear-gradient(0deg,#090b0af2 0%,#090b0a70 31%,transparent 68%),linear-gradient(180deg,#090b0a55,transparent 23%)}
  .hero[data-phase=playing] .shade{background:linear-gradient(0deg,#090b0ac7,transparent 28%)}
 }
+
+.hero[data-resting="idle"] .hero-first{animation:none}

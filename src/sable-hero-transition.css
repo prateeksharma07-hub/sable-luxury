@@ -1,17 +1,12 @@
-/* SABLE V3 / 01 — THE AWAKENING */
+/* HERO / Restrained cinematic exit */
 .hero.instinct-motion[data-resting="idle"] .hero-first,
 .hero.instinct-motion[data-resting="end"] .hero-last,
-.hero.instinct-motion[data-resting="end"][data-held="true"] .film{animation:none;scale:1;opacity:1;transform-origin:60% 42%;will-change:transform}
-.hero.instinct-motion .instinct-letter{display:inline-block}
+.hero.instinct-motion[data-resting="end"][data-held="true"] .film{animation:none;scale:1;opacity:1;transform-origin:60% 42%}
 .hero.instinct-motion .instinct-darken{position:absolute;inset:0;background:#090b0a;z-index:0;pointer-events:none;opacity:0}
-.hero.instinct-motion .instinct-wipe{position:absolute;inset:0;background:#004332;z-index:3;pointer-events:none;visibility:hidden;clip-path:circle(0 at 0 0);will-change:clip-path;contain:paint}
-.hero.instinct-motion[data-phase="playing"] .instinct-wipe,
-.hero.instinct-motion[data-phase="loading"] .instinct-wipe,
 .hero.instinct-motion[data-phase="playing"] .instinct-darken,
 .hero.instinct-motion[data-phase="loading"] .instinct-darken{visibility:hidden!important}
 .hero.instinct-motion[data-phase="playing"] .hero-first,
 .hero.instinct-motion[data-phase="playing"] .hero-last,
 .hero.instinct-motion[data-phase="loading"] .hero-first,
 .hero.instinct-motion[data-phase="loading"] .hero-last{transform:none!important}
-@media(max-width:700px){.hero.instinct-motion[data-resting="idle"] .hero-first,.hero.instinct-motion[data-resting="end"] .hero-last,.hero.instinct-motion[data-resting="end"][data-held="true"] .film{transform-origin:58% 34%}}
-@media(prefers-reduced-motion:reduce){.instinct-wipe{display:none!important}.instinct-letter{transform:none!important;opacity:1!important}}
+@media(max-width:700px){.hero.instinct-motion[data-resting="idle"] .hero-first,.hero.instinct-motion[data-resting="end"] .hero-last,.hero.instinct-motion[data-resting="end"][data-held="true"] .film{transform-origin:62% 42%}}
