@@ -203,3 +203,7 @@
  .hero-stage .end-copy h1{font-size:clamp(52px,14vw,100px)}
 }
 @media(max-height:540px){.hero-stage .hero-copy h1{font-size:clamp(58px,20vh,108px)}}
+
+/* HERO / Deliberate negative space */
+.hero-stage .hero-copy{left:clamp(24px,6vw,104px);right:5vw;bottom:clamp(32px,8vh,100px);max-width:none}
+@media(max-width:700px){.hero-stage .hero-copy{left:24px;right:24px;bottom:calc(36px + env(safe-area-inset-bottom,0px))}}

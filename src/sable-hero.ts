@@ -7,16 +7,14 @@ export const heroMarkup = `
 <div class="sable-preloader" data-preloader aria-hidden="true"><span>SABLE<i>.</i></span><b></b></div>
 <div class="shade"></div>
 <div class="hero-copy intro-copy" data-intro>
- <p class="mono gold">DROP 01 · 300 PAIRS</p><h1>BORN<br>BLACK.</h1>
- <p class="hero-line">Concealed rosettes pressed into matte black lambskin. Revealed only in motion.</p>
+ <h1>BORN<br>BLACK.</h1>
  <button class="wake" type="button" data-wake aria-label="Wake him — play the SABLE campaign film with sound">
   <svg class="wake-ring" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="54" class="ring-base"/><circle cx="56" cy="56" r="54" pathLength="100" class="ring-fill"/></svg>
   <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm12 0a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span data-wake-label>Wake him</span></span>
  </button>
 </div>
 <div class="hero-copy end-copy" data-end inert aria-hidden="true">
- <p class="mono gold">DROP 01 · 300 PAIRS</p><h1>SILENCE<br>IN LEATHER.</h1>
- <p class="hero-line">One silhouette. Tonal embossed hide on a sculpted rubber sole.</p>
+ <h1>SILENCE<br>IN LEATHER.</h1>
  <div class="end-actions"><a href="#boot">ACQUIRE THE BOOT · $890 ↗</a><button type="button" data-replay aria-label="Wake him again — replay the SABLE campaign film with sound">Wake him again ↻</button></div>
 </div>
 <div class="film-ui" data-film-ui inert aria-hidden="true">
