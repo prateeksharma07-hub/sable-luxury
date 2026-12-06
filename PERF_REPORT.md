@@ -84,3 +84,9 @@ Measured on the unmodified production build (`npm run build` → `vite preview` 
 - **Before → After:**
   - Desktop `CLS`: `6.6705` → **`0.0287`** (`-99.6%`), `LongTasks`: `1 (52 ms)` → **`0 (0 ms)`**, `avgFps`: **`55.8` FPS** (`dropped33`: `6` → `4`).
   - Mobile 4× CPU `CLS`: `3.7619` → **`0.0198`** (`-99.5%`), `LongTasks`: `41` → **`35`**, `FunctionCall`: `1,924.9 ms` → **`1,829.5 ms`**, `avgFps`: `34.4` FPS (still throttled by offscreen RAF loops, canvas image decode, and paint filters).
+
+### Fix 3 — Pause Offscreen Carousel/Contact-Line RAF Loops & Cache Layout Dimensions (`EditorialShowcase.tsx`, `sable.css`)
+- **Change:** Gated `CircularProductCarousel` and `HangingContactLine` `requestAnimationFrame` loops with `IntersectionObserver` (`rootMargin: 220px`) + `visibilitychange`, moved `clientWidth`/`clientHeight`/`offsetWidth` reads out of RAF into `ResizeObserver`, and stopped `.sable-preloader b` animation once `[data-ready="true"]`.
+- **Before → After:**
+  - Desktop `UpdateLayoutTree`: `239.2 ms` → **`135.6 ms`**, `FunctionCall`: `544.2 ms` → **`331.9 ms`**, `LongTasks`: `0`.
+  - Mobile 4× CPU `avgFps`: `34.4` → **`38.5` FPS**, `CLS`: `0.0198` → **`0.0097`**, `UpdateLayoutTree`: `807.4 ms` → **`430.0 ms`** (`-47%`), `Paint`: `426.6 ms` → **`253.4 ms`** (`-41%`), `FunctionCall`: `1,829.5 ms` → **`1,158.4 ms`** (`-37%`).

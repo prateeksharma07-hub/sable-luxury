@@ -50,6 +50,7 @@
 .sable-preloader b{display:block;width:36px;height:1px;background:var(--amber);opacity:.75;transform-origin:left center;animation:preload-bar 1.1s ease-in-out infinite alternate}
 @keyframes preload-bar{from{transform:scaleX(.25)}to{transform:scaleX(1)}}
 .sable-preloader[data-ready=true]{opacity:0;visibility:hidden}
+.sable-preloader[data-ready=true] b{animation:none}
 .hero:not([data-ready="true"]) .hero-copy,.hero:not([data-ready="true"]) .hero-index{opacity:0}
 .hero-stage .hero-poster,.hero-stage .film{display:block}
 .hero-stage picture{display:contents}
