@@ -200,7 +200,6 @@ export function ProductSection({
  const sectionRef = useRef<HTMLElement>(null);
  const pinRef = useRef<HTMLDivElement>(null);
  const shotRef = useRef<HTMLDivElement>(null);
- const particlePool = useRef<Particle[]>([]);
  const burstCanvasRef = useRef<HTMLCanvasElement>(null);
  const triggerRef = useRef<ScrollTrigger | null>(null);
  const activeRef = useRef(0);
@@ -221,23 +220,16 @@ export function ProductSection({
   if (!ctx) return;
 
   burstStopRef.current();
-  const shotRect = shot.getBoundingClientRect();
-  if (document.hidden || shotRect.bottom < 0 || shotRect.top > innerHeight) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, pin.clientWidth);
+  const h = Math.max(1, pin.clientHeight);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+
   const pinRect = pin.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  const diameter = Math.ceil(Math.min(400, shotRect.width));
-  if (!diameter) return;
-  const cx = diameter / 2;
-  const cy = diameter / 2;
-  const pixels = Math.ceil(diameter * dpr);
-  if (canvas.width !== pixels || canvas.height !== pixels) {
-   canvas.width = pixels;
-   canvas.height = pixels;
-  }
-  canvas.style.width = diameter + 'px';
-  canvas.style.height = diameter + 'px';
-  canvas.style.transform = `translate(${shotRect.left - pinRect.left + shotRect.width / 2 - cx}px, ${shotRect.top - pinRect.top + shotRect.height / 2 - cy}px)`;
-  canvas.hidden = false;
+  const shotRect = shot.getBoundingClientRect();
+  const cx = shotRect.left - pinRect.left + shotRect.width / 2;
+  const cy = shotRect.top - pinRect.top + shotRect.height / 2;
 
   const cw = PRODUCT_COLORWAYS[nextIndex];
   const palette = nextIndex === 2
@@ -245,22 +237,21 @@ export function ProductSection({
    : ['#d9ab55', '#eee9dd', '#69b098'];
 
   const count = 36;
-  const particles = particlePool.current;
-  for (let i = 0; i < count; i++) {
-   const particle = particles[i] ??= {
-    x0: 0, y0: 0, vx: 0, vy: 0, size: 0, rot: 0, spin: 0, kind: i, color: ''
-   };
+  const particles: Particle[] = Array.from({ length: count }, (_, i) => {
    const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
-   const dist = (0.35 + Math.random() * 0.65) * Math.max(0, cx - 46);
-   particle.x0 = cx + (Math.random() - 0.5) * 32;
-   particle.y0 = cy + (Math.random() - 0.5) * 32;
-   particle.vx = Math.cos(angle) * dist;
-   particle.vy = Math.sin(angle) * dist;
-   particle.size = 4.5 + Math.random() * 5.5;
-   particle.rot = Math.random() * Math.PI * 2;
-   particle.spin = (Math.random() - 0.5) * 2.8;
-   particle.color = palette[i % palette.length] || cw.accent;
-  }
+   const dist = 90 + Math.random() * Math.min(w, h) * 0.42;
+   return {
+    x0: cx + (Math.random() - 0.5) * 32,
+    y0: cy + (Math.random() - 0.5) * 32,
+    vx: Math.cos(angle) * dist,
+    vy: Math.sin(angle) * dist,
+    size: 4.5 + Math.random() * 5.5,
+    rot: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 2.8,
+    kind: i,
+    color: palette[i % palette.length] || cw.accent
+   };
+  });
 
   let raf = 0;
   let dead = false;
@@ -273,17 +264,16 @@ export function ProductSection({
    const easeOut = 1 - Math.pow(1 - t, 3);
    ctx.save();
    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-   ctx.clearRect(0, 0, diameter, diameter);
+   ctx.clearRect(0, 0, w, h);
    for (let i = 0; i < particles.length; i++) drawRosette(ctx, particles[i], t, easeOut);
    ctx.restore();
    if (t < 1) raf = requestAnimationFrame(frame);
-   else canvas.hidden = true;
+   else ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
   burstStopRef.current = () => {
    dead = true;
    cancelAnimationFrame(raf);
-   canvas.hidden = true;
    ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
   raf = requestAnimationFrame(frame);
@@ -425,7 +415,7 @@ export function ProductSection({
   <section ref={sectionRef} className="product" id="boot" data-colorway={cw.id}>
    <div ref={pinRef} className="product-pin">
     <i className="chapter-line" />
-    <canvas hidden width={1} height={1} ref={burstCanvasRef} className="rosette-burst-canvas" aria-hidden="true" />
+    <canvas ref={burstCanvasRef} className="rosette-burst-canvas" aria-hidden="true" />
     <div className="product-kicker mono">
      <span>03 / THE OBJECT</span>
      <span>DROP 01 · 300 PAIRS · {cw.name.toUpperCase()}</span>
