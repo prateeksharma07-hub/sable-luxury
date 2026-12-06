@@ -207,3 +207,13 @@
 /* HERO / Deliberate negative space */
 .hero-stage .hero-copy{left:clamp(24px,6vw,104px);right:5vw;bottom:clamp(32px,8vh,100px);max-width:none}
 @media(max-width:700px){.hero-stage .hero-copy{left:24px;right:24px;bottom:calc(36px + env(safe-area-inset-bottom,0px))}}
+
+/* HERO / One quiet film action; loading ring remains functional */
+.hero-stage .hero-copy .wake{display:inline-flex;align-items:center;width:auto;height:48px;min-width:148px;border:1px solid #eee9dd80;border-radius:0;background:#090b0a50;padding:0 18px;margin:0}
+.hero-stage .wake>span{position:static;display:flex;flex-direction:row;gap:10px;background:none;border-radius:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.hero-stage .wake>span>svg{width:18px;height:18px;color:var(--bone)}
+.hero-stage .wake-ring{width:34px;height:34px;inset:7px auto auto 10px;opacity:0}
+.hero-stage .wake[aria-busy=true] .wake-ring{opacity:1}
+.hero-stage .wake[aria-busy=true]>span>svg{visibility:hidden}
+.hero-stage .wake:hover{background:var(--bone);color:var(--black);opacity:1}
+.hero-stage .wake:hover>span>svg{color:var(--black)}

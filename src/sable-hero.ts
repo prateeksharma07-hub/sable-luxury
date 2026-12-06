@@ -10,7 +10,7 @@ export const heroMarkup = `
  <h1>BORN<br>BLACK.</h1>
  <button class="wake" type="button" data-wake aria-label="Wake him — play the SABLE campaign film with sound">
   <svg class="wake-ring" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="54" class="ring-base"/><circle cx="56" cy="56" r="54" pathLength="100" class="ring-fill"/></svg>
-  <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm12 0a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span data-wake-label>Wake him</span></span>
+  <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg><span data-wake-label>Play film</span></span>
  </button>
 </div>
 <div class="hero-copy end-copy" data-end inert aria-hidden="true">
@@ -138,7 +138,7 @@ export function mountHero(root: HTMLElement) {
   show(intro,resting==='idle');show(end,resting==='end');show(ui,next==='playing');
   wake.setAttribute('aria-busy',String(next==='loading'));replay.setAttribute('aria-busy',String(next==='loading'));
   wake.disabled=next==='loading';replay.disabled=next==='loading';
-  label.textContent='Wake him';
+  label.textContent=next==='loading'?'Loading film':'Play film';
  }
  function buffered(){
   const d=v.duration;if(!Number.isFinite(d)||d<=0)return;
