@@ -223,3 +223,12 @@
 .hero .nav .brand{font-size:clamp(26px,2.3vw,38px);letter-spacing:.04em}
 .hero .nav a:not(.brand),.hero .nav button{font-size:11px;min-height:44px}
 @media(max-width:700px){.hero .nav{padding:calc(12px + env(safe-area-inset-top,0px)) 24px 12px}}
+
+/* HERO / Protect highlights; shade only the typography area */
+.hero-stage .shade{background:linear-gradient(90deg,#090b0abf 0%,#090b0a45 37%,transparent 72%),linear-gradient(0deg,#090b0a99,transparent 52%)}
+.hero[data-resting=end] .shade{background:linear-gradient(90deg,#090b0ac7,transparent 78%),linear-gradient(0deg,#090b0ac4,transparent 58%)}
+.hero[data-phase=playing] .shade{background:linear-gradient(0deg,#090b0ab3,transparent 24%)}
+@media(max-width:700px){
+ .hero-stage .shade,.hero[data-resting=end] .shade{background:linear-gradient(0deg,#090b0af2 0%,#090b0a70 31%,transparent 68%),linear-gradient(180deg,#090b0a55,transparent 23%)}
+ .hero[data-phase=playing] .shade{background:linear-gradient(0deg,#090b0ac7,transparent 28%)}
+}
