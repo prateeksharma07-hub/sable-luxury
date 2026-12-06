@@ -22,8 +22,7 @@ export const heroMarkup = `
  <div class="film-buttons"><button type="button" data-sound aria-pressed="false" aria-label="Mute film audio">MUTE</button><button type="button" data-skip>SKIP ↗</button></div>
  <div class="track" role="progressbar" aria-label="Film progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-progress></i></div>
 </div>
-<p class="hero-status mono" data-status role="status" aria-live="polite"></p>
-<span class="hero-index mono">01 / 01</span>`;
+<p class="hero-status mono" data-status role="status" aria-live="polite"></p>`;
 
 type Phase='idle'|'loading'|'playing'|'end';
 export function mountHero(root: HTMLElement) {
