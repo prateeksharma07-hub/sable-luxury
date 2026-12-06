@@ -78,3 +78,9 @@ Measured on the unmodified production build (`npm run build` → `vite preview` 
 - **Before → After:**
   - Desktop `avgFps`: `53.7` → **`55.7` FPS** (`Layout`: `124.3 ms` → **`51.3 ms`**, `LongTasks`: `2 (109 ms)` → **`1 (52 ms)`**)
   - Mobile 4× CPU `Layout`: `468.8 ms` → **`164.5 ms`** (`-65%`), `FunctionCall`: `2,540.2 ms` → **`1,924.9 ms`** (`-24%`), `avgFps`: `35.6` → `35.7` FPS (still blocked by `ScrollTrigger` pinning & offscreen RAF loops).
+
+### Fix 2 — Zero-CLS CSS Sticky Pinning & Discrete CSS Theme Rules (`RosetteTurntable.tsx`, `sable-turntable.css`, `ProductSection.tsx`, `sable-product.css`)
+- **Change:** Replaced GSAP `pin: true` (`position: fixed` / `.pin-spacer`) on `.turn-pin` and `.product-pin` with native CSS `position: sticky; top: 0` inside `400svh` / `320svh` scroll containers, routed `RosetteTurntable` colorway jumps through Lenis (`sable:scrollto`), removed cascading `ScrollTrigger.refresh()` calls, and moved discrete `ProductSection` theme tokens to `[data-theme]` CSS rules.
+- **Before → After:**
+  - Desktop `CLS`: `6.6705` → **`0.0287`** (`-99.6%`), `LongTasks`: `1 (52 ms)` → **`0 (0 ms)`**, `avgFps`: **`55.8` FPS** (`dropped33`: `6` → `4`).
+  - Mobile 4× CPU `CLS`: `3.7619` → **`0.0198`** (`-99.5%`), `LongTasks`: `41` → **`35`**, `FunctionCall`: `1,924.9 ms` → **`1,829.5 ms`**, `avgFps`: `34.4` FPS (still throttled by offscreen RAF loops, canvas image decode, and paint filters).

@@ -15,6 +15,23 @@
  padding:0;
  display:block;
 }
+.product[data-theme="bone"]{
+ --prod-shot-bg:rgba(255,255,255,.04);
+}
+.product[data-theme="light"]{
+ --prod-fg:#090b0a;
+ --prod-muted:#53584e;
+ --prod-border:rgba(9,11,10,.24);
+ --prod-accent:#79591e;
+ --prod-btn-bg:#090b0a;
+ --prod-btn-fg:#eee9dd;
+ --prod-shot-bg:rgba(0,67,50,.08);
+ --prod-error:#8b300c;
+}
+@media(min-width:701px) and (prefers-reduced-motion:no-preference){
+ .product.prod-sticky{height:320svh}
+ .product.prod-sticky .product-pin{position:sticky;top:0;height:100svh}
+}
 .product-pin{
  position:relative;
  min-height:100svh;

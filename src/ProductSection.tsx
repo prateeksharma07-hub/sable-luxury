@@ -287,6 +287,8 @@ export function ProductSection({
   const pageEl = el.closest<HTMLElement>('.sable');
   const setPageBg = (bg: string) => { if (pageEl) pageEl.style.setProperty('--page-bg', bg); };
   const clearPageBg = () => { if (pageEl) pageEl.style.removeProperty('--page-bg'); };
+  let lastBg = '';
+  let lastTheme = '';
 
   const applyTheme = (p: number, isActive = true) => {
    const clamped = Math.max(0, Math.min(1, p));
@@ -295,20 +297,17 @@ export function ProductSection({
 
    const bg1 = gsap.utils.interpolate(PRODUCT_COLORWAYS[0].bg, PRODUCT_COLORWAYS[1].bg, b1);
    const bg = gsap.utils.interpolate(bg1, PRODUCT_COLORWAYS[2].bg, b2);
-   el.style.setProperty('--prod-bg', bg);
-   if (isActive) setPageBg(bg);
+   if (lastBg !== bg) {
+    lastBg = bg;
+    el.style.setProperty('--prod-bg', bg);
+    if (isActive) setPageBg(bg);
+   }
 
-   // Keep foreground/UI crisp across dark-to-light switch around b2 = 0.5.
-   const light = b2 >= 0.5;
-   const target = light ? PRODUCT_COLORWAYS[2] : PRODUCT_COLORWAYS[0];
-   el.style.setProperty('--prod-fg', target.fg);
-   el.style.setProperty('--prod-muted', target.muted);
-   el.style.setProperty('--prod-border', target.border);
-   el.style.setProperty('--prod-accent', target.accent);
-   el.style.setProperty('--prod-btn-bg', target.btnBg);
-   el.style.setProperty('--prod-btn-fg', target.btnFg);
-   el.style.setProperty('--prod-shot-bg', b2 >= 0.5 ? PRODUCT_COLORWAYS[2].shotBg : b1 >= 0.5 ? PRODUCT_COLORWAYS[1].shotBg : PRODUCT_COLORWAYS[0].shotBg);
-   el.style.setProperty('--prod-error', target.errorColor);
+   const theme = b2 >= 0.5 ? 'light' : b1 >= 0.5 ? 'bone' : 'emerald';
+   if (lastTheme !== theme) {
+    lastTheme = theme;
+    el.dataset.theme = theme;
+   }
 
    const next = clamped < 0.34 ? 0 : clamped < 0.68 ? 1 : 2;
    if (next !== activeRef.current) {
@@ -327,6 +326,7 @@ export function ProductSection({
    },
    context => {
     const { desktop, reduced } = context.conditions as { desktop: boolean; mobile: boolean; reduced: boolean };
+    el.classList.toggle('prod-sticky', desktop && !reduced);
     if (reduced) {
      triggerRef.current = null;
      return;
@@ -334,8 +334,8 @@ export function ProductSection({
     const state = { p: 0 };
     let tween: gsap.core.Tween | undefined;
     const stBase = {
-     onEnter: () => setPageBg(el.style.getPropertyValue('--prod-bg') || PRODUCT_COLORWAYS[0].bg),
-     onEnterBack: () => setPageBg(el.style.getPropertyValue('--prod-bg') || PRODUCT_COLORWAYS[2].bg),
+     onEnter: () => setPageBg(lastBg || PRODUCT_COLORWAYS[0].bg),
+     onEnterBack: () => setPageBg(lastBg || PRODUCT_COLORWAYS[2].bg),
      onLeave: clearPageBg,
      onLeaveBack: clearPageBg
     };
@@ -347,11 +347,9 @@ export function ProductSection({
       ? {
          ...stBase,
          trigger: el,
-         pin,
          start: 'top top',
-         end: () => '+=' + Math.round(window.innerHeight * 2.2),
+         end: 'bottom bottom',
          scrub: 0.55,
-         anticipatePin: 1,
          invalidateOnRefresh: true
         }
       : {
@@ -364,8 +362,8 @@ export function ProductSection({
         }
     });
     triggerRef.current = tween.scrollTrigger || null;
-    ScrollTrigger.refresh();
     return () => {
+     el.classList.remove('prod-sticky');
      clearPageBg();
      triggerRef.current = null;
      tween.scrollTrigger?.kill();
@@ -391,14 +389,7 @@ export function ProductSection({
    const el = sectionRef.current;
    if (el) {
     el.style.setProperty('--prod-bg', cw.bg);
-    el.style.setProperty('--prod-fg', cw.fg);
-    el.style.setProperty('--prod-muted', cw.muted);
-    el.style.setProperty('--prod-border', cw.border);
-    el.style.setProperty('--prod-accent', cw.accent);
-    el.style.setProperty('--prod-btn-bg', cw.btnBg);
-    el.style.setProperty('--prod-btn-fg', cw.btnFg);
-    el.style.setProperty('--prod-shot-bg', cw.shotBg);
-    el.style.setProperty('--prod-error', cw.errorColor);
+    el.dataset.theme = idx === 2 ? 'light' : idx === 1 ? 'bone' : 'emerald';
    }
    if (idx !== activeRef.current) {
     activeRef.current = idx;

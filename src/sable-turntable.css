@@ -1,6 +1,8 @@
 /* SABLE V3 / 02 — THE ROSETTE IN MOTION */
 .rosette-turn{--turn-bg:#004332;--turn-fg:#eee9dd;position:relative;background:var(--turn-bg);color:var(--turn-fg)}
+.rosette-turn.turn-motion{height:400svh}
 .turn-pin{position:relative;height:100svh;min-height:620px;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(20px,4vh,46px) 5vw;background:var(--turn-bg);color:var(--turn-fg)}
+.rosette-turn.turn-motion .turn-pin{position:sticky;top:0}
 .turn-top{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #d9ab55;padding-top:13px;z-index:2}
 .turn-word{position:absolute;z-index:-1;top:45%;left:50%;transform:translate(-50%,-50%);font:400 clamp(120px,26vw,420px)/.9 Anton,Impact,sans-serif;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px currentColor;-webkit-text-stroke-color:var(--turn-fg);opacity:.13;white-space:nowrap;pointer-events:none}
 .turn-center{position:relative;display:grid;place-items:center;min-height:0;align-self:stretch}

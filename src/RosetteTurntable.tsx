@@ -22,7 +22,7 @@ export function RosetteTurntable(){
   const counter=el.querySelector<HTMLElement>('[data-turn-angle]')!;
   const progress=el.querySelector<HTMLElement>('[data-turn-progress]')!;
   const mq=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let dead=false,loaded=false,phase=0,frame=0,lastDraw='',state={p:0};
+  let dead=false,loaded=false,phase=0,frame=0,lastDraw='',lastBg='',lastFg='',state={p:0};
   let anim:gsap.core.Tween|undefined, resize:ResizeObserver|undefined;
   const images:Array<HTMLImageElement|undefined>=Array(36);
   const ease=gsap.parseEase('power3.inOut'),clamp=gsap.utils.clamp(0,1);
@@ -51,8 +51,10 @@ export function RosetteTurntable(){
     ctx.globalAlpha=1;lastDraw=key;el.classList.add('turn-ready');
    }
    const bg=gsap.utils.interpolate(colors[0].bg,colors[1].bg,blend1);
-   el.style.setProperty('--turn-bg',gsap.utils.interpolate(bg,colors[2].bg,blend2));
-   el.style.setProperty('--turn-fg',gsap.utils.interpolate(colors[0].fg,colors[2].fg,blend2));
+   const nextBg=gsap.utils.interpolate(bg,colors[2].bg,blend2);
+   const nextFg=gsap.utils.interpolate(colors[0].fg,colors[2].fg,blend2);
+   if(lastBg!==nextBg){lastBg=nextBg;el.style.setProperty('--turn-bg',nextBg);}
+   if(lastFg!==nextFg){lastFg=nextFg;el.style.setProperty('--turn-fg',nextFg);}
    if(next!==phase||el.dataset.colorway===undefined){
     phase=next;el.dataset.colorway=String(next);
     names.forEach((n,j)=>{n.classList.toggle('is-current',j===next);n.setAttribute('aria-hidden',String(j!==next))});
@@ -85,22 +87,21 @@ export function RosetteTurntable(){
   const configure=()=>{
    anim?.scrollTrigger?.kill();anim?.kill();anim=undefined;
    el.classList.toggle('turn-motion',!mq.matches);
-   if(mq.matches){state.p=0;setFrame();ScrollTrigger.refresh();return}
+   if(mq.matches){state.p=0;setFrame();return}
    anim=gsap.to(state,{p:1,ease:'none',onUpdate:setFrame,scrollTrigger:{
-    trigger:el,pin:pin,start:'top top',end:()=>'+='+Math.round(innerHeight*3),scrub:.8,anticipatePin:1,invalidateOnRefresh:true,onEnter:loadAll,onEnterBack:loadAll
+    trigger:el,start:'top top',end:'bottom bottom',scrub:.8,invalidateOnRefresh:true,onEnter:loadAll,onEnterBack:loadAll
    }});
    if(loaded)loadAll();
-   ScrollTrigger.refresh();
   };
   const choose=(j:number)=>{
    const points=[0,.47,.80];
    if(mq.matches){loadAll();state.p=points[j];setFrame();return}
-   const st=anim?.scrollTrigger;if(st)window.scrollTo({top:st.start+(st.end-st.start)*points[j],behavior:'smooth'});
+   const st=anim?.scrollTrigger;if(st)window.dispatchEvent(new CustomEvent('sable:scrollto',{detail:st.start+(st.end-st.start)*points[j]}));
   };
   const handlers=steps.map((s,i)=>{const f=()=>choose(i);s.addEventListener('click',f);return f});
   resize=new ResizeObserver(size);resize.observe(c);size();
   mq.addEventListener('change',configure);configure();
-  document.fonts?.ready.then(()=>{if(!dead){size();ScrollTrigger.refresh()}});
+  document.fonts?.ready.then(()=>{if(!dead)size()});
   return()=>{dead=true;if(queueTimer!==undefined)window.clearTimeout(queueTimer);io.disconnect();resize?.disconnect();mq.removeEventListener('change',configure);anim?.scrollTrigger?.kill();anim?.kill();steps.forEach((s,i)=>s.removeEventListener('click',handlers[i]));images.forEach(im=>{if(im)im.onload=null})};
  },[]);
  return <section className="rosette-turn" ref={root} aria-label="Rosette Boot colorway study">
