@@ -50,6 +50,7 @@
 .sable-preloader b{display:block;width:36px;height:1px;background:var(--amber);opacity:.75;transform-origin:left center;animation:preload-bar 1.1s ease-in-out infinite alternate}
 @keyframes preload-bar{from{transform:scaleX(.25)}to{transform:scaleX(1)}}
 .sable-preloader[data-ready=true]{opacity:0;visibility:hidden}
+.sable-preloader[data-ready=true] b{animation:none}
 .hero:not([data-ready="true"]) .hero-copy,.hero:not([data-ready="true"]) .hero-index{opacity:0}
 .hero-stage .hero-poster,.hero-stage .film{display:block}
 .hero-stage picture{display:contents}
@@ -178,12 +179,8 @@
 .object-visual{background:radial-gradient(ellipse at 50% 70%,#153d2e 0%,#0b231c 38%,#090b0a 75%)}.object-visual img[data-boot-turn]{filter:drop-shadow(0 18px 16px #0009);object-fit:contain}.scroll-motion .object-visual img[data-boot-turn]{transform:translateY(calc((var(--object-progress,0) - .5)*-30px)) scale(calc(1 + var(--object-progress,0)*.05))}
 
 .motion-transition{position:relative;height:clamp(80px,16vw,220px);background:#090b0a;overflow:hidden;isolation:isolate}.motion-transition video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65}.motion-transition:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090b0a,transparent 35%,transparent 65%,#090b0a);pointer-events:none}.motion-transition .chapter-line{top:50%;z-index:2}
-.sable:after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background-image:url('/assets/grain.webp');background-image:image-set(url('/assets/grain.avif') type('image/avif'),url('/assets/grain.webp') type('image/webp'));background-repeat:repeat;opacity:.045;mix-blend-mode:soft-light}
+.sable:after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background-image:url('/assets/grain.webp');background-image:image-set(url('/assets/grain.avif') type('image/avif'),url('/assets/grain.webp') type('image/webp'));background-repeat:repeat;opacity:.032}
 .bag-overlay{z-index:20}
-.scroll-motion .story-word,.scroll-motion .object-spec{transition:opacity .18s linear}
-.scroll-motion .object-spec{will-change:transform,opacity}
-.scroll-motion .chapter-line{transition:transform .18s linear}
-.scroll-motion .hero-letter{transition:transform .16s linear,opacity .16s linear}
 @media(prefers-reduced-motion:reduce){.sable:after{display:none}.motion-transition{height:40px}.motion-transition video{display:none}.story-pattern{display:none}}
 .product,.melanism,.look{position:relative}
 .sable .motion-transition .chapter-line{opacity:.8}

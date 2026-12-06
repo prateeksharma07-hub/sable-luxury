@@ -43,6 +43,7 @@ export function CircularProductCarousel() {
   targetSnap: null as number | null,
   active: 0
  });
+ const wakeRef = useRef<() => void>(() => {});
  const [active, setActive] = useState(0);
 
  useEffect(() => {
@@ -113,7 +114,30 @@ export function CircularProductCarousel() {
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
 
+  let stageW = stage.clientWidth || 390;
+  let stageH = stage.clientHeight || 460;
+  let inView = false;
+  const ro = new ResizeObserver(() => {
+   stageW = stage.clientWidth || 390;
+   stageH = stage.clientHeight || 460;
+   if (!raf) raf = requestAnimationFrame(render);
+  });
+  ro.observe(stage);
+
+  const startLoop = () => {
+   if (!dead && !raf) {
+    lastTime = performance.now();
+    lastScrollY = window.scrollY;
+    raf = requestAnimationFrame(render);
+   }
+  };
+  const stopLoop = () => {
+   cancelAnimationFrame(raf);
+   raf = 0;
+  };
+
   const render = (now: number) => {
+   raf = 0;
    if (dead) return;
    const dt = Math.min(0.05, (now - lastTime) / 1000);
    lastTime = now;
@@ -146,10 +170,8 @@ export function CircularProductCarousel() {
     s.targetSnap = null;
    }
 
-   const w = stage.clientWidth;
-   const h = stage.clientHeight;
-   const rx = Math.min(w * 0.34, 420);
-   const ry = Math.min(h * 0.17, 108);
+   const rx = Math.min(stageW * 0.34, 420);
+   const ry = Math.min(stageH * 0.17, 108);
 
    let bestIdx = 0;
    let bestCos = -2;
@@ -179,13 +201,36 @@ export function CircularProductCarousel() {
     setActive(bestIdx);
    }
 
-   raf = requestAnimationFrame(render);
+   if (inView && !document.hidden && (!mq.matches || s.targetSnap !== null)) {
+    raf = requestAnimationFrame(render);
+   }
   };
 
+  const io = new IntersectionObserver(
+   entries => {
+    inView = entries.some(e => e.isIntersecting);
+    if (inView && !document.hidden) startLoop();
+    else stopLoop();
+   },
+   { rootMargin: '220px' }
+  );
+  io.observe(stage);
+
+  const onVis = () => {
+   if (document.hidden) stopLoop();
+   else if (inView) startLoop();
+  };
+  document.addEventListener('visibilitychange', onVis);
+  wakeRef.current = startLoop;
   raf = requestAnimationFrame(render);
+
   return () => {
    dead = true;
-   cancelAnimationFrame(raf);
+   wakeRef.current = () => {};
+   stopLoop();
+   io.disconnect();
+   ro.disconnect();
+   document.removeEventListener('visibilitychange', onVis);
    stage.removeEventListener('pointerdown', onPointerDown);
    stage.removeEventListener('pointermove', onPointerMove);
    stage.removeEventListener('pointerup', endDrag);
@@ -202,6 +247,7 @@ export function CircularProductCarousel() {
   stateRef.current.targetSnap = targetBase + turns * Math.PI * 2;
   stateRef.current.scrollBoost = 0;
   stateRef.current.dragVel = 0;
+  wakeRef.current();
  };
 
  const currentItem = CAROUSEL_ITEMS[active];
@@ -349,7 +395,30 @@ export function HangingContactLine() {
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
 
+  let stageW = Math.max(320, stage.clientWidth || 390);
+  let cardW = cardRefs.current[0]?.offsetWidth || 180;
+  let inView = false;
+  const ro = new ResizeObserver(() => {
+   stageW = Math.max(320, stage.clientWidth || 390);
+   cardW = cardRefs.current[0]?.offsetWidth || 180;
+   if (!raf) raf = requestAnimationFrame(render);
+  });
+  ro.observe(stage);
+
+  const startLoop = () => {
+   if (!dead && !raf) {
+    lastTime = performance.now();
+    lastScrollY = window.scrollY;
+    raf = requestAnimationFrame(render);
+   }
+  };
+  const stopLoop = () => {
+   cancelAnimationFrame(raf);
+   raf = 0;
+  };
+
   const render = (now: number) => {
+   raf = 0;
    if (dead) return;
    const dt = Math.min(0.05, (now - lastTime) / 1000);
    lastTime = now;
@@ -358,9 +427,7 @@ export function HangingContactLine() {
    const dy = curY - lastScrollY;
    lastScrollY = curY;
 
-   const w = Math.max(320, stage.clientWidth);
-   const sampleCard = cardRefs.current[0];
-   const cardW = sampleCard ? sampleCard.offsetWidth : 180;
+   const w = stageW;
    const gap = w < 700 ? 22 : 42;
    const step = cardW + gap;
    const loopW = N * step;
@@ -395,13 +462,34 @@ export function HangingContactLine() {
     card.style.transform = `translate3d(${x.toFixed(1)}px, ${wireY.toFixed(1)}px, 0) rotate(${sway.toFixed(2)}deg)`;
    }
 
-   raf = requestAnimationFrame(render);
+   if (inView && !document.hidden && !mq.matches) {
+    raf = requestAnimationFrame(render);
+   }
   };
 
+  const io = new IntersectionObserver(
+   entries => {
+    inView = entries.some(e => e.isIntersecting);
+    if (inView && !document.hidden) startLoop();
+    else stopLoop();
+   },
+   { rootMargin: '220px' }
+  );
+  io.observe(stage);
+
+  const onVis = () => {
+   if (document.hidden) stopLoop();
+   else if (inView) startLoop();
+  };
+  document.addEventListener('visibilitychange', onVis);
   raf = requestAnimationFrame(render);
+
   return () => {
    dead = true;
-   cancelAnimationFrame(raf);
+   stopLoop();
+   io.disconnect();
+   ro.disconnect();
+   document.removeEventListener('visibilitychange', onVis);
    stage.removeEventListener('pointerdown', onPointerDown);
    stage.removeEventListener('pointermove', onPointerMove);
    stage.removeEventListener('pointerup', endDrag);

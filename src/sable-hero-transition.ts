@@ -29,13 +29,16 @@ export function mountHeroTransition(hero: HTMLElement) {
    node.replaceWith(fragment);
   }
   const letters=Array.from(heading.querySelectorAll<HTMLElement>('.instinct-letter'));
-  const wipe=document.createElement('div');wipe.className='instinct-wipe';wipe.setAttribute('aria-hidden','true');stage.append(wipe);
+  const wipe=document.createElement('div');wipe.className='instinct-wipe';wipe.setAttribute('aria-hidden','true');
+  const darken=document.createElement('div');darken.className='instinct-darken';darken.setAttribute('aria-hidden','true');
+  stage.append(darken,wipe);
   hero.classList.add('instinct-motion');
-  const lenis=new Lenis({duration:1.05,smoothWheel:true,syncTouch:false,anchors:true,prevent:node=>Boolean(node.closest('.bag-overlay, .sable-overlay, .film-ui'))});
+  const lenis=new Lenis({autoRaf:false,duration:1.05,smoothWheel:true,syncTouch:false,anchors:true,prevent:node=>Boolean(node.closest('.bag-overlay, .sable-overlay, .film-ui'))});
   const onScroll=()=>ScrollTrigger.update();
   lenis.on('scroll',onScroll);
   const tick=(t:number)=>lenis.raf(t*1000);
   gsap.ticker.add(tick);
+  gsap.ticker.lagSmoothing(0);
   const state={p:0};
   let x=0,y=0,radius=0;
   const measure=()=>{
@@ -46,9 +49,10 @@ export function mountHeroTransition(hero: HTMLElement) {
   };
   const ease=gsap.parseEase('power3.inOut'), clamp=gsap.utils.clamp(0,1);
   const clearVisuals=()=>{
-   posterFirst.style.transform='';posterFirst.style.filter='';
-   posterLast.style.transform='';posterLast.style.filter='';
-   filmEl.style.transform='';filmEl.style.filter='';
+   posterFirst.style.transform='';
+   posterLast.style.transform='';
+   filmEl.style.transform='';
+   darken.style.opacity='0';
    end.style.transform='';end.style.opacity='';
    for(let i=0;i<letters.length;i++){letters[i].style.transform='';letters[i].style.opacity='';}
    wipe.style.clipPath='circle(0px at '+x+'px '+y+'px)';
@@ -61,16 +65,15 @@ export function mountHeroTransition(hero: HTMLElement) {
    const p=state.p;
    const zoom=ease(clamp(p/0.85));
    const scaleStr='scale('+(1+zoom*.25)+')';
-   const filterStr='brightness('+(1-zoom*.57)+')';
+   darken.style.opacity=(zoom*.58).toFixed(3);
    if(phase==='end'){
-    posterFirst.style.transform='';posterFirst.style.filter='';
-    posterLast.style.transform=scaleStr;posterLast.style.filter=filterStr;
-    if(hero.dataset.held==='true'){filmEl.style.transform=scaleStr;filmEl.style.filter=filterStr;}
-    else{filmEl.style.transform='';filmEl.style.filter='';}
+    posterFirst.style.transform='';
+    posterLast.style.transform=scaleStr;
+    filmEl.style.transform=hero.dataset.held==='true'?scaleStr:'';
    }else{
-    posterLast.style.transform='';posterLast.style.filter='';
-    filmEl.style.transform='';filmEl.style.filter='';
-    posterFirst.style.transform=scaleStr;posterFirst.style.filter=filterStr;
+    posterLast.style.transform='';
+    filmEl.style.transform='';
+    posterFirst.style.transform=scaleStr;
    }
    if(phase==='idle'){
     end.style.transform='';end.style.opacity='';
@@ -104,7 +107,7 @@ export function mountHeroTransition(hero: HTMLElement) {
   dispose=()=>{
    phaseObserver.disconnect();window.removeEventListener('resize',onResize);window.removeEventListener('sable:scrollto',onScrollTo);
    animation.scrollTrigger?.kill();animation.kill();gsap.ticker.remove(tick);lenis.off('scroll',onScroll);lenis.destroy();
-   clearVisuals();wipe.remove();hero.classList.remove('instinct-motion');
+   clearVisuals();darken.remove();wipe.remove();hero.classList.remove('instinct-motion');
    heading.innerHTML=original;if(originalLabel===null)heading.removeAttribute('aria-label');else heading.setAttribute('aria-label',originalLabel);
   };
  }
