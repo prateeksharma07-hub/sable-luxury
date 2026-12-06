@@ -288,9 +288,8 @@
 .product .details details summary{color:var(--prod-fg);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .rosette-burst-canvas{
  position:absolute;
- inset:0;
- width:100%;
- height:100%;
+ top:0;
+ left:0;
  pointer-events:none;
  z-index:4;
 }
