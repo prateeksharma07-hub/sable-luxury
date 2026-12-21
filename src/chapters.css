@@ -1,0 +1,132 @@
+/* Campaign, collection and lookbook */
+#origin{background:#071512}
+.panther{position:relative;min-height:clamp(510px,80svh,950px);padding:8vw var(--pad);display:flex;align-items:center;isolation:isolate;overflow:clip}
+.panther picture,.panther:after{position:absolute;inset:0;z-index:-1}
+.panther img,.diptych img,.plates img{width:100%;height:100%;object-fit:cover}
+.panther:after{content:'';background:linear-gradient(90deg,#031812cc,transparent 68%)}
+.panther h2{font-size:clamp(88px,11vw,192px);margin:32px 0}
+.diptych{display:grid;grid-template-columns:1fr .87fr .76fr;align-items:center;gap:4vw;padding:10vw var(--pad) 12vw}
+.diptych button,.plates button{position:relative;text-align:left}
+.diptych picture,.plates picture{display:block;overflow:hidden}
+.diptych picture{height:30vw}
+.diptych button:first-child{align-self:start}
+.diptych button:last-child{margin-top:8vw}
+.diptych button:first-child img{object-position:54% center}
+.diptych button span{position:absolute;bottom:15px;left:16px;padding:8px 14px;background:#071512c9;color:var(--bone);font-size:12px;border-radius:22px}
+.diptych h2{font-size:5.1vw;margin:28px 0}
+.diptych p,.description p{font-size:clamp(15px,1.13vw,19px);line-height:1.65;max-width:34em}
+.diptych p{color:#d4dfd9}
+.diptych svg{color:var(--amber)}
+.diptych img,.plates img{transition:transform .6s var(--ease)}
+.diptych button:hover img,.plates button:hover img{transform:scale(1.045)}
+.cinema{color:var(--bone);background:#06130f;width:min(96vw,1260px);max-width:100%;max-height:98dvh;border:1px solid #fff3;padding:0 clamp(16px,3vw,38px);animation:appear .25s var(--ease)}
+.cinema::backdrop{background:#04120fef}
+.cinema .row{min-height:70px}
+.cinema a{display:flex;align-items:center;min-height:44px}
+.cinema video{width:100%;display:block;max-height:calc(95dvh - 145px);background:black;object-fit:contain}
+.endFilm{text-align:center;background:radial-gradient(ellipse,#356655,transparent 75%)}
+.endFilm .frame{width:min(62vw,40svh);margin:auto}
+.endFilm h2{font-size:clamp(42px,6vw,86px)}
+#collection{overflow:clip;position:relative;isolation:isolate;background:radial-gradient(ellipse 47% 63% at 50% 40%,var(--light),var(--middle) 48%,var(--edge) 100%);padding:3vw 0 5vw}
+#collection>.row{padding:0 var(--pad)}
+.runway{position:relative;height:clamp(370px,min(39vw,50svh),720px);perspective:1150px;transform-style:preserve-3d;touch-action:pan-y}
+.runway .air{left:0}
+.runway :is(button,.centre){position:absolute;left:50%;top:50%;height:100%;aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .42s var(--ease),opacity .32s}
+.runway :is(button,.centre):after{content:'';position:absolute;left:4%;right:4%;bottom:9%;height:10%;border-radius:50%;border:1px solid #ffffff55;box-shadow:0 0 22px #f0ffe82b;background:radial-gradient(ellipse,#02060499,transparent 65%);z-index:-1}
+.runway [data-position="-1"]{transform:translate(calc(-50% - 46vw),-50%) translateZ(-375px) rotateY(32deg) scale(.8);opacity:.74}
+.runway [data-position="1"]{transform:translate(calc(-50% + 46vw),-50%) translateZ(-375px) rotateY(-32deg) scale(.8);opacity:.74}
+.runway button:hover{opacity:1}
+.runway button>span:last-child{font:28px var(--serif)}
+.runway [data-position="0"]>span:last-child{visibility:hidden}
+.description{display:grid;justify-items:center;gap:18px;text-align:center;animation:appear .32s var(--ease);padding:0 var(--pad)}
+.description h2{font-size:clamp(46px,6vw,104px)}
+.description .solid{margin-top:5px}
+@keyframes appear{from{opacity:.5;transform:translateY(10px)}}
+#lookbook{padding:8vw var(--pad);background:#f5f2ea;color:#101d1a}
+#lookbook>.row{align-items:baseline}
+.plates{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;margin:4vw 0 1vw;perspective:1500px}
+.plates button:nth-child(2){transform:translateY(-5%)}
+.plates button:first-child{transform:rotateY(7deg)}
+.plates button:last-child{transform:rotateY(-7deg)}
+.plates picture{aspect-ratio:880/1168}
+.plates .row{min-height:56px}
+.plates .row span{font-size:20px}
+#lookbook>.solid{width:fit-content;margin:auto;background:var(--black);color:var(--bone)}
+footer{display:grid;grid-template-columns:1fr auto;align-items:start;gap:4vw;padding:7vw var(--pad) 24px;background:#0c2922;overflow:hidden}
+footer h2{margin:28px 0;font-size:clamp(60px,6.3vw,125px)}
+footer form{display:flex;justify-content:space-between;max-width:460px;border-bottom:1px solid #ffffff86;margin-bottom:10px}
+footer input{border:0;background:none;min-width:0;flex:1;font-size:16px}
+footer input::placeholder,footer small{color:#c5d2ca}
+footer form button{display:flex;align-items:center;gap:14px}
+footer nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 4vw}
+footer nav>*{display:flex;align-items:center;text-align:left;min-height:44px}
+footer nav>*:hover{color:var(--amber)}
+.wordmark,footer>.row{grid-column:1/-1}
+.wordmark{font:32vw/.79 var(--serif);letter-spacing:-.052em;text-align:center}
+footer>.row{border-top:1px solid #fff4;padding-top:20px}
+@media(prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){
+  .panther picture{animation:pan linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  .diptych button,.plates picture{animation:develop linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
+  .hero .hover{animation:lift linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
+  @keyframes pan{from{transform:scale(1.16) translateY(-6%)}to{transform:scale(1.16) translateY(6%)}}
+  @keyframes develop{from{transform:perspective(850px) translateY(42px) rotateX(11deg);opacity:.7}to{opacity:1}}
+  @keyframes lift{to{translate:0 15%;rotate:10deg}}
+ }
+}
+@media(max-width:800px){
+ .panther{align-items:flex-end;min-height:76svh;padding-bottom:50px}
+ .panther img{object-position:73% center}
+ .panther:after{background:linear-gradient(0deg,#04140ff0,transparent 80%)}
+ .panther h2{font-size:74px;margin:16px 0 24px}
+ .diptych{display:flex;flex-direction:column;align-items:stretch;padding:65px var(--pad);gap:30px}
+ .diptych picture{height:auto}
+ .diptych img{height:auto}
+ .diptych h2{font-size:60px}
+ .diptych button:last-child{margin:0;width:78%;align-self:flex-end}
+ #collection{padding:30px 0 52px}
+ #collection .dial .micro{display:none}
+ .runway{height:clamp(240px,72vw,415px)}
+ .runway [data-position="-1"]{transform:translate(-118%,-50%) translateZ(-260px) rotateY(46deg) scale(.68)}
+ .runway [data-position="1"]{transform:translate(18%,-50%) translateZ(-260px) rotateY(-46deg) scale(.68)}
+ .runway button>span:last-child{display:none}
+ .description p{min-height:3.3em}
+ #lookbook{padding:60px var(--pad)}
+ #lookbook>.row{display:flex;flex-direction:column-reverse;gap:14px}
+ .plates{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:8px;margin:30px -8px;scrollbar-width:thin}
+ .plates button:nth-child(n){transform:none;flex:0 0 82%;scroll-snap-align:center}
+ footer{display:block;padding:66px var(--pad) 24px}
+ footer nav{margin:36px 0}
+ .wordmark{display:block;font-size:31vw;margin:30px 0}
+}
+
+.runway .centre{animation:appearCentre .38s var(--ease)}
+@keyframes appearCentre{from{opacity:.62;transform:translate(-50%,-50%) translateZ(-150px) rotateY(-10deg)}}
+.orbital{position:relative;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none}
+.orbital:active{cursor:grabbing}
+.orbital>*{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.orbital:focus-visible{outline-offset:-12px;border-radius:50%}
+.dragHint{position:absolute;bottom:5%;min-height:44px;display:grid;place-items:center;font-size:13px;color:#e1ede7;pointer-events:none}
+.hero .artifact{cursor:default}
+.hero .studioLink{cursor:pointer}
+.hero .orbit{pointer-events:none}
+@media(max-width:800px){
+ .hero .studioLink{bottom:-5px;right:8%}
+ .dragHint{bottom:-5px;left:8%;font-size:12px}
+}
+@media(max-width:350px){
+ .hero .studioLink{right:1%}
+ .dragHint{left:1%}
+}
+@media(max-height:565px) and (min-width:570px){
+ .hero .studioLink{bottom:0;right:0}
+ .dragHint{bottom:0;left:0;min-height:36px}
+}
+
+.diptych p+p{margin-top:1em}
+@media(prefers-reduced-motion:no-preference){
+ .purchase:target .studio,.buy:target h2,#origin:target .panther>div,#collection:target .row,#lookbook:target h2{animation:appear .24s var(--ease)}
+ .bagLink svg{transition:transform .2s var(--ease)}
+ .bagLink:hover svg{transform:translateY(-3px)}
+}
+@media(max-width:520px){.runway .centre{z-index:2}.description .micro{font-size:10px}}

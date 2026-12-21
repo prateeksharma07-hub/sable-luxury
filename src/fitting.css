@@ -1,0 +1,77 @@
+.purchase{background:#f8f6ef;color:#10261f;display:grid;grid-template-columns:56% 44%;align-items:start}
+.studio{padding:30px var(--pad) 34px;background:radial-gradient(ellipse 85% 72%,#faf9f2 25%,#d4d9d0 100%);width:100%;min-width:0;position:sticky;top:var(--head)}
+.stage{position:relative;height:clamp(332px,min(53svh,43vw),740px);overflow:hidden;isolation:isolate}
+.gesture,.gesture canvas,.standin{position:absolute;inset:0;width:100%;height:100%}
+.gesture{cursor:grab;touch-action:pan-y;user-select:none}
+.gesture:active{cursor:grabbing}
+.gesture:focus-visible{outline-offset:-4px}
+.standin{display:grid;place-items:center;pointer-events:none}
+.standin .frame{width:min(100%,51svh);align-self:center}
+.ground{position:absolute;left:10%;bottom:3%;width:80%;height:12%;background:radial-gradient(ellipse,#1419145c,transparent 70%);transform:skew(-14deg)}
+.tools{position:absolute;display:flex;right:0;bottom:0;align-items:center;background:#faf9f2ee;border:1px solid #10261f33;border-radius:25px}
+.tools button{width:44px;font-size:21px}
+.tools button:last-child{width:60px;font-size:14px}
+.views{display:flex;justify-content:center;gap:clamp(12px,2.5vw,45px);margin-top:10px}
+.views button{border-bottom:1px solid transparent}
+.views button[aria-pressed=true]{border-color:currentColor}
+.studio p{text-align:center;color:#42544f;font-size:14px;margin:14px 0 22px;min-height:21px}
+.thumbnails{display:flex;justify-content:center;align-items:center;gap:10px;font-size:12px}
+.thumbnails img{object-fit:cover}
+.thumbnails button:hover{outline:1px solid;outline-offset:2px}
+.thumbnails span{margin-left:8px}
+.buy{padding:clamp(36px,5vw,100px) var(--pad) 52px;align-self:center}
+.buy h2{font-size:clamp(48px,5vw,94px);margin:25px 0 22px}
+.choice{font:24px var(--serif);letter-spacing:-.025em}
+.desc{margin:14px 0 20px;color:#4b5753;min-height:3em;line-height:1.55}
+.options,.sizes,.actions{display:grid;gap:7px}
+.options{grid-template-columns:repeat(3,1fr);padding-bottom:22px;border-bottom:1px solid #162d2333;margin-bottom:12px}
+.options button,.sizes button,.count{border:1px solid #11261e36;display:flex;justify-content:center;align-items:center;gap:9px}
+.options button{font-size:14px;min-height:49px}
+.options i{height:17px;width:17px;border-radius:50%;border:1px solid #162d2321}
+.options button[aria-pressed=true],.options button:hover,.sizes button:hover{border-color:currentColor}
+.options button[aria-pressed=true]{box-shadow:inset 0 0 0 1px}
+.buy b{font-size:15px;font-weight:500}
+.sizes{grid-template-columns:repeat(6,1fr);margin-top:6px}
+.sizes button[aria-pressed=true],.actions .solid{background:#0a2922;color:var(--bone)}
+.buy .error{font-size:13px;color:#a03316;min-height:28px;padding-top:4px}
+.actions{grid-template-columns:auto 1fr;margin-bottom:20px}
+.count{gap:1px;min-width:116px;border-radius:50px}
+.count button{width:44px;font-size:18px}
+.actions .solid{padding:10px;gap:12px}
+.actions .solid:hover{background:#18503d;color:white}
+.buy details{border-bottom:1px solid #192a2133}
+.buy summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;list-style:none}
+.buy summary:after{content:'+';font-size:18px}
+.buy details[open] summary:after{content:'−'}
+.buy details p{padding-bottom:18px;color:#42544f}
+@media(max-width:1100px){
+ .purchase{grid-template-columns:51% 49%}
+ .buy,.studio{padding-inline:3.5vw}
+ .choice{font-size:21px}
+ .actions .solid svg{display:none}
+}
+@media(max-width:800px){
+ .purchase{display:block}
+ .studio,.buy{padding:24px var(--pad) 36px;position:relative;top:auto}
+ .buy{padding-top:40px}
+ .stage{height:clamp(305px,85vw,485px)}
+ .standin .frame{width:min(100%,440px)}
+ .views{gap:0;justify-content:space-between}
+ .views button{font-size:14px}
+ .studio p{font-size:13px;min-height:36px}
+ .thumbnails{gap:7px}
+ .thumbnails span{margin-left:1px}
+ .thumbnails img{width:clamp(39px,13vw,60px);height:auto}
+ .buy h2{font-size:clamp(40px,11.3vw,68px)}
+ .actions .solid{font-size:14px}
+ .options button{gap:6px;font-size:13px}
+ .count{min-width:100px}
+ .sizes{gap:5px}
+}
+@media(max-height:740px) and (min-width:801px){.studio{position:relative;top:0}}
+
+.selectedPreview{display:none}
+@media(max-width:800px){
+ .selectedPreview{display:flex;align-items:center;gap:18px;height:85px;padding:0 14px;background:#e8e8df;margin:0 0 20px;font-size:14px}
+ .selectedPreview .frame{width:83px;flex-shrink:0}
+}

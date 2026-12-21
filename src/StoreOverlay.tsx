@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { loadAtlasFrame, type LightboxPlate } from './sable-data';
+import { type LightboxPlate } from './sable-data';
 import './sable-store.css';
 
 export interface BagItem {
@@ -76,7 +76,7 @@ function useDialogFocus(open: boolean, dialogRef: React.RefObject<HTMLElement | 
     if (focusables.length === 0) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    if (!el?.contains(document.activeElement)) {e.preventDefault(); first.focus()} else if (e.shiftKey && document.activeElement === first) {
      e.preventDefault();
      last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
@@ -163,13 +163,13 @@ export function SizeGuideModal({
     onClick={e => e.stopPropagation()}
    >
     <div className="bag-drawer-head">
-     <h2>SIZE GUIDE.</h2>
+     <h2>Size guide</h2>
      <button type="button" className="bag-close" onClick={onClose} aria-label="Close size guide">
       CLOSE ✕
      </button>
     </div>
     <p className="size-modal-note">
-     Cut on an Italian anatomical last in supple lambskin. Take your true EU size; size up only if between sizes.
+     Cut on an Italian anatomical last. Choose your usual EU size. If you’re between sizes, size up.
     </p>
     <table className="size-table">
      <thead>
@@ -186,22 +186,12 @@ export function SizeGuideModal({
        <tr
         key={row.eu}
         data-selected={currentSize === row.eu}
-        tabIndex={0}
-        role="button"
-        aria-label={`Select EU size ${row.eu}`}
         onClick={() => {
          onSelectSize(row.eu);
          onClose();
         }}
-        onKeyDown={e => {
-         if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelectSize(row.eu);
-          onClose();
-         }
-        }}
        >
-        <td>{row.eu}</td>
+        <td><button type="button" aria-label={`Select EU size ${row.eu}`} aria-pressed={currentSize === row.eu}>{row.eu}</button></td>
         <td>{row.usM}</td>
         <td>{row.usW}</td>
         <td>{row.uk}</td>
@@ -217,45 +207,8 @@ export function SizeGuideModal({
 }
 
 function BagThumb({ colorwayId, colorwayName }: { colorwayId: string; colorwayName: string }) {
- const [url, setUrl] = useState<string>('');
- useEffect(() => {
-  if (colorwayId === 'black-lambskin') return;
-  let dead = false;
-  const panel = colorwayId === 'bone' ? 1 : 2;
-  loadAtlasFrame(3)
-   .then(im => {
-    if (dead) return;
-    const c = document.createElement('canvas');
-    c.width = 200;
-    c.height = 200;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    ctx.drawImage(im, panel * 560, 0, 560, 560, 0, 0, 200, 200);
-    setUrl(c.toDataURL('image/webp'));
-   })
-   .catch(() => {});
-  return () => {
-   dead = true;
-  };
- }, [colorwayId]);
-
- if (colorwayId === 'black-lambskin') {
-  return <img src="/assets/pair-thumb.webp" width="200" height="200" alt={colorwayName} />;
- }
- if (url) {
-  return <img src={url} width="200" height="200" alt={colorwayName} />;
- }
- return (
-  <div
-   className="bag-swatch-preview"
-   style={{
-    background: colorwayId === 'bone' ? '#090b0a' : '#eee9dd',
-    color: colorwayId === 'bone' ? '#eee9dd' : '#090b0a'
-   }}
-  >
-   RB
-  </div>
- );
+ const panel = colorwayId === 'bone' ? 1 : colorwayId === 'amber-stitch' ? 2 : 0;
+ return <img src="/assets/rosette360/00.webp" alt={colorwayName} style={{width:'300%',maxWidth:'none',height:'auto',transform:'translateX(-'+panel*100/3+'%)'}} />;
 }
 
 export function BagDrawer({
@@ -292,7 +245,7 @@ export function BagDrawer({
     onClick={e => e.stopPropagation()}
    >
     <div className="bag-drawer-head">
-     <h2>YOUR BAG ({count}).</h2>
+     <h2>Your bag ({count})</h2>
      <button type="button" className="bag-close" onClick={onClose} aria-label="Close bag">
       CLOSE ✕
      </button>
@@ -302,7 +255,7 @@ export function BagDrawer({
      {bag.length === 0 ? (
       <div className="bag-empty">
        <p>Your bag is empty.</p>
-       <span className="mono">Select a colorway and EU size in 03 / The Object.</span>
+       <span className="mono">Choose a finish and EU size to add the Rosette Boot.</span>
       </div>
      ) : (
       bag.map(item => (
@@ -363,7 +316,7 @@ export function BagDrawer({
       <span>SHIPPING</span>
       <span>COMPLIMENTARY</span>
      </div>
-     <div className="bag-summary-total">
+     <div className="bag-summary-total" aria-live="polite">
       <span className="mono">ESTIMATED TOTAL</span>
       <strong>${subtotal.toLocaleString('en-US')} USD</strong>
      </div>
@@ -517,7 +470,7 @@ export function CheckoutOverlay({
   if (submitting || bag.length === 0) return;
   if (!validate()) return;
   setSubmitting(true);
-  window.setTimeout(() => {
+  setForm(INITIAL_FORM);
    const refNum = 'SBL-01-' + String(Math.floor(1000 + Math.random() * 9000));
    onCompleteOrder({
     orderNumber: refNum,
@@ -537,8 +490,8 @@ export function CheckoutOverlay({
     total,
     createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
    });
-   setSubmitting(false);
-  }, 500);
+   ref.current?.closest(".sable-overlay")?.scrollTo(0, 0);
+   ref.current?.querySelector("button")?.focus({preventScroll:true});
  };
 
  return (
@@ -561,9 +514,7 @@ export function CheckoutOverlay({
       <div className="confirm-card" role="status">
        <p className="mono gold">01 / ALLOCATION CONFIRMED · {confirmation.orderNumber}</p>
        <h2>
-        ORDER
-        <br />
-        CONFIRMED.
+        Order confirmed
        </h2>
        <p className="confirm-lead">
         Allocation <strong>{confirmation.orderNumber}</strong> is logged for {confirmation.fullName}. Dispatch summary prepared for {confirmation.email} — no external charge occurred.
@@ -617,8 +568,8 @@ export function CheckoutOverlay({
      ) : (
       <div className="checkout-grid">
        <form onSubmit={handleSubmit} noValidate>
-        <p className="mono gold">ATELIER CHECKOUT · DROP 01</p>
-        <h2 className="checkout-heading">COMPLETE ACQUISITION.</h2>
+        <p className="mono gold">Demo checkout · Use test details only</p>
+        <h2 className="checkout-heading">Checkout</h2>
 
         <div className="checkout-section">
          <div className="checkout-section-title">
@@ -636,10 +587,10 @@ export function CheckoutOverlay({
             autoComplete="email"
             placeholder="you@domain.com"
             value={form.email}
-            aria-invalid={!!errors.email}
+            aria-invalid={!!errors.email} aria-describedby={errors.email ? "err-email" : undefined}
             onChange={e => update('email', e.target.value)}
            />
-           {errors.email && <span className="checkout-err">{errors.email}</span>}
+           {errors.email && <span id="err-email" className="checkout-err">{errors.email}</span>}
           </div>
           <div className="checkout-field">
            <label htmlFor="chk-phone">Phone (Optional)</label>
@@ -668,10 +619,10 @@ export function CheckoutOverlay({
             autoComplete="name"
             placeholder="Full recipient name"
             value={form.fullName}
-            aria-invalid={!!errors.fullName}
+            aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "err-fullName" : undefined}
             onChange={e => update('fullName', e.target.value)}
            />
-           {errors.fullName && <span className="checkout-err">{errors.fullName}</span>}
+           {errors.fullName && <span id="err-fullName" className="checkout-err">{errors.fullName}</span>}
           </div>
           <div className="checkout-field checkout-field--full" data-invalid={!!errors.addressLine}>
            <label htmlFor="chk-addressLine">Street Address *</label>
@@ -681,10 +632,10 @@ export function CheckoutOverlay({
             autoComplete="street-address"
             placeholder="Street, apartment or suite"
             value={form.addressLine}
-            aria-invalid={!!errors.addressLine}
+            aria-invalid={!!errors.addressLine} aria-describedby={errors.addressLine ? "err-addressLine" : undefined}
             onChange={e => update('addressLine', e.target.value)}
            />
-           {errors.addressLine && <span className="checkout-err">{errors.addressLine}</span>}
+           {errors.addressLine && <span id="err-addressLine" className="checkout-err">{errors.addressLine}</span>}
           </div>
           <div className="checkout-field" data-invalid={!!errors.city}>
            <label htmlFor="chk-city">City *</label>
@@ -694,10 +645,10 @@ export function CheckoutOverlay({
             autoComplete="address-level2"
             placeholder="City"
             value={form.city}
-            aria-invalid={!!errors.city}
+            aria-invalid={!!errors.city} aria-describedby={errors.city ? "err-city" : undefined}
             onChange={e => update('city', e.target.value)}
            />
-           {errors.city && <span className="checkout-err">{errors.city}</span>}
+           {errors.city && <span id="err-city" className="checkout-err">{errors.city}</span>}
           </div>
           <div className="checkout-field" data-invalid={!!errors.postalCode}>
            <label htmlFor="chk-postalCode">Postal / ZIP Code *</label>
@@ -707,10 +658,10 @@ export function CheckoutOverlay({
             autoComplete="postal-code"
             placeholder="10013"
             value={form.postalCode}
-            aria-invalid={!!errors.postalCode}
+            aria-invalid={!!errors.postalCode} aria-describedby={errors.postalCode ? "err-postalCode" : undefined}
             onChange={e => update('postalCode', e.target.value)}
            />
-           {errors.postalCode && <span className="checkout-err">{errors.postalCode}</span>}
+           {errors.postalCode && <span id="err-postalCode" className="checkout-err">{errors.postalCode}</span>}
           </div>
           <div className="checkout-field checkout-field--full">
            <label htmlFor="chk-country">Country / Region</label>
@@ -774,13 +725,13 @@ export function CheckoutOverlay({
            <input
             id="chk-cardName"
             type="text"
-            autoComplete="cc-name"
+            autoComplete="off"
             placeholder="NAME ON CARD"
             value={form.cardName}
-            aria-invalid={!!errors.cardName}
+            aria-invalid={!!errors.cardName} aria-describedby={errors.cardName ? "err-cardName" : undefined}
             onChange={e => update('cardName', e.target.value)}
            />
-           {errors.cardName && <span className="checkout-err">{errors.cardName}</span>}
+           {errors.cardName && <span id="err-cardName" className="checkout-err">{errors.cardName}</span>}
           </div>
           <div className="checkout-field checkout-field--full" data-invalid={!!errors.cardNumber}>
            <label htmlFor="chk-cardNumber">Card Number *</label>
@@ -788,13 +739,13 @@ export function CheckoutOverlay({
             id="chk-cardNumber"
             type="text"
             inputMode="numeric"
-            autoComplete="cc-number"
+            autoComplete="off"
             placeholder="4242 4242 4242 4242"
             value={form.cardNumber}
-            aria-invalid={!!errors.cardNumber}
+            aria-invalid={!!errors.cardNumber} aria-describedby={errors.cardNumber ? "err-cardNumber" : undefined}
             onChange={e => update('cardNumber', formatCard(e.target.value))}
            />
-           {errors.cardNumber && <span className="checkout-err">{errors.cardNumber}</span>}
+           {errors.cardNumber && <span id="err-cardNumber" className="checkout-err">{errors.cardNumber}</span>}
           </div>
           <div className="checkout-field" data-invalid={!!errors.expiry}>
            <label htmlFor="chk-expiry">Expiry (MM / YY) *</label>
@@ -802,13 +753,13 @@ export function CheckoutOverlay({
             id="chk-expiry"
             type="text"
             inputMode="numeric"
-            autoComplete="cc-exp"
+            autoComplete="off"
             placeholder="09 / 29"
             value={form.expiry}
-            aria-invalid={!!errors.expiry}
+            aria-invalid={!!errors.expiry} aria-describedby={errors.expiry ? "err-expiry" : undefined}
             onChange={e => update('expiry', formatExpiry(e.target.value))}
            />
-           {errors.expiry && <span className="checkout-err">{errors.expiry}</span>}
+           {errors.expiry && <span id="err-expiry" className="checkout-err">{errors.expiry}</span>}
           </div>
           <div className="checkout-field" data-invalid={!!errors.cvc}>
            <label htmlFor="chk-cvc">Security Code *</label>
@@ -816,14 +767,14 @@ export function CheckoutOverlay({
             id="chk-cvc"
             type="text"
             inputMode="numeric"
-            autoComplete="cc-csc"
+            autoComplete="off"
             placeholder="842"
             maxLength={4}
             value={form.cvc}
-            aria-invalid={!!errors.cvc}
+            aria-invalid={!!errors.cvc} aria-describedby={errors.cvc ? "err-cvc" : undefined}
             onChange={e => update('cvc', e.target.value.replace(/\D/g, '').slice(0, 4))}
            />
-           {errors.cvc && <span className="checkout-err">{errors.cvc}</span>}
+           {errors.cvc && <span id="err-cvc" className="checkout-err">{errors.cvc}</span>}
           </div>
          </div>
          <button type="submit" className="checkout-submit" disabled={submitting || bag.length === 0}>
@@ -837,7 +788,7 @@ export function CheckoutOverlay({
        </form>
 
        <aside className="checkout-summary" aria-label="Order summary">
-        <h3>ORDER SUMMARY.</h3>
+        <h3>Your order</h3>
         {bag.map(item => (
          <div className="checkout-item" key={item.id}>
           <div>

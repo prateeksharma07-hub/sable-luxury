@@ -6,13 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:store": "node qa/run.mjs flow && node qa/run.mjs interact && node qa/run.mjs interact fallback",
+    "test:lab": "node qa/run.mjs perf"
   },
   "dependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "gsap": "^3.13.0",
-    "lenis": "^1.3.11"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "vite": "^7.3.1",
