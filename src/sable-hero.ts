@@ -1,23 +1,39 @@
 // The hero is an authored, static fragment. Playback is managed by one media
 // state machine; React owns the surrounding page and its shopping controls.
 export const heroMarkup = `
-<picture><source type="image/avif" srcset="/assets/first.avif"><img class="hero-poster hero-first" src="/assets/first.webp" width="854" height="480" alt="Black panther in an emerald studio" fetchpriority="high" decoding="sync"></picture>
-<picture><source type="image/avif" srcset="/assets/last.avif"><img class="hero-poster hero-last" src="/assets/last.webp" width="854" height="480" alt="Black panther emerging in dark emerald studio light" loading="lazy" fetchpriority="low" decoding="async"></picture>
-<video class="film" poster="/assets/first.webp" playsinline webkit-playsinline preload="none" muted disableremoteplayback aria-label="SABLE campaign film"><track kind="captions" src="/assets/film.vtt" srclang="en" label="English"></video>
+<div class="hero-depth-layer" data-hero-depth>
+ <picture><source type="image/avif" srcset="/assets/first.avif"><img class="hero-poster hero-first" src="/assets/first.webp" width="854" height="480" alt="Black panther in an emerald studio" fetchpriority="high" decoding="sync"></picture>
+ <picture><source type="image/avif" srcset="/assets/last.avif"><img class="hero-poster hero-last" src="/assets/last.webp" width="854" height="480" alt="Black panther emerging alongside the Rosette Boot in emerald studio light" loading="lazy" fetchpriority="low" decoding="async"></picture>
+ <video class="film" poster="/assets/first.webp" playsinline webkit-playsinline preload="none" muted disableremoteplayback aria-label="SABLE campaign film"><track kind="captions" src="/assets/film.vtt" srclang="en" label="English"></video>
+</div>
+<div class="hero-ambient-grid" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="hero-glow" aria-hidden="true"></div>
 <div class="sable-preloader" data-preloader aria-hidden="true"><span>SABLE<i>.</i></span><b></b></div>
 <div class="shade"></div>
 <div class="hero-copy intro-copy" data-intro>
- <p class="mono gold">DROP 01 · 300 PAIRS</p><h1>BORN<br>BLACK.</h1>
+ <p class="mono gold hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>DROP 01 · EDITION OF 300 PAIRS</p>
+ <h1>BORN<br>BLACK.</h1>
  <p class="hero-line">Concealed rosettes pressed into matte black lambskin. Revealed only in motion.</p>
- <button class="wake" type="button" data-wake aria-label="Wake him — play the SABLE campaign film with sound">
-  <svg class="wake-ring" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="54" class="ring-base"/><circle cx="56" cy="56" r="54" pathLength="100" class="ring-fill"/></svg>
-  <span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm12 0a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span data-wake-label>Wake him</span></span>
- </button>
+ <div class="hero-cta-cluster">
+  <button class="wake" type="button" data-wake aria-label="Wake him — play the SABLE campaign film with sound">
+   <svg class="wake-ring" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="54" class="ring-base"/><circle cx="56" cy="56" r="54" pathLength="100" class="ring-fill"/></svg>
+   <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm12 0a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span data-wake-label>Wake him</span></span>
+  </button>
+  <div class="hero-quick-links">
+   <a class="hero-pill-primary" href="#atelier">EXPLORE 360° STUDIO ↓</a>
+   <a class="hero-pill-secondary" href="#boot">ACQUIRE · $890 ↗</a>
+  </div>
+ </div>
 </div>
 <div class="hero-copy end-copy" data-end inert aria-hidden="true">
- <p class="mono gold">DROP 01 · 300 PAIRS</p><h1>SILENCE<br>IN LEATHER.</h1>
+ <p class="mono gold hero-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>DROP 01 · EDITION OF 300 PAIRS</p>
+ <h1>SILENCE<br>IN LEATHER.</h1>
  <p class="hero-line">One silhouette. Tonal embossed hide on a sculpted rubber sole.</p>
- <div class="end-actions"><a href="#boot">ACQUIRE THE BOOT · $890 ↗</a><button type="button" data-replay aria-label="Wake him again — replay the SABLE campaign film with sound">Wake him again ↻</button></div>
+ <div class="end-actions">
+  <a class="end-primary" href="#boot">ACQUIRE THE BOOT · $890 ↗</a>
+  <a class="end-secondary" href="#atelier">SPIN 360° ↻</a>
+  <button type="button" data-replay aria-label="Wake him again — replay the SABLE campaign film with sound">Wake him again ↻</button>
+ </div>
 </div>
 <div class="film-ui" data-film-ui inert aria-hidden="true">
  <div class="mono film-caption" data-caption aria-live="polite" aria-atomic="true"></div>
@@ -25,7 +41,10 @@ export const heroMarkup = `
  <div class="track" role="progressbar" aria-label="Film progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-progress></i></div>
 </div>
 <p class="hero-status mono" data-status role="status" aria-live="polite"></p>
-<span class="hero-index mono">01 / 01</span>`;
+<div class="hero-telemetry mono" aria-hidden="true">
+ <span>SABLE / RB–001</span>
+ <span>01 / 06</span>
+</div>`;
 
 type Phase='idle'|'loading'|'playing'|'end';
 export function mountHero(root: HTMLElement) {
@@ -123,7 +142,7 @@ export function mountHero(root: HTMLElement) {
   preloader.dataset.ready='true';
   root.dataset.ready='true';
   if(warmTimer===undefined&&canPreloadFilm()&&!warmed){
-   warmTimer=window.setTimeout(()=>{warmTimer=undefined;if(!disposed&&phase==='idle'&&!document.hidden)scheduleWarm();},180);
+   warmTimer=window.setTimeout(()=>{warmTimer=undefined;if(!disposed&&phase==='idle'&&!document.hidden)scheduleWarm();},220);
   }
  }
 
@@ -215,7 +234,6 @@ export function mountHero(root: HTMLElement) {
   setPhase(!needsSeek&&v.readyState>=3?'playing':'loading');
   if(warmTimer!==undefined){window.clearTimeout(warmTimer);warmTimer=undefined}
   prepare(true);
-  // Safari requires unmute, WebAudio resume, and play synchronously inside the user tap.
   v.playsInline=true;v.setAttribute('webkit-playsinline','');v.disableRemotePlayback=true;
   if(v.error){load=0;ring.style.strokeDashoffset='100';wake.dataset.loaded='0';v.load();}
   if(needsSeek){try{v.currentTime=0}catch{replaying=false}}

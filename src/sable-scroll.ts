@@ -1,4 +1,5 @@
-// Native scroll choreography, with lazy video loading and support for async Suspense mounts.
+// Batched native scroll choreography: zero forced reflow, header progress hairline,
+// lazy H.264-first ambient loops, and full reduced-motion support.
 export function mountScroll(root: HTMLElement) {
  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
  let raf = 0;
@@ -10,6 +11,8 @@ export function mountScroll(root: HTMLElement) {
  let marquee = q('.rarity-marquee');
  let count = q('[data-count]');
  let footer = q('.final-mask');
+ let navBar = document.querySelector<HTMLElement>('.site-nav');
+ let navProg = document.querySelector<HTMLElement>('[data-nav-progress]');
  let words: HTMLElement[] = [];
  let loops: HTMLVideoElement[] = [];
  let wipe: HTMLElement[] = [];
@@ -24,6 +27,8 @@ export function mountScroll(root: HTMLElement) {
  let lastMarquee = '';
  let lastCount = '';
  let lastFooterMask = '';
+ let lastNavProg = '';
+ let lastScrolled = false;
  const lastWipe: Array<{ w: string; d: string }> = [];
  const lastLineScale: string[] = [];
 
@@ -32,19 +37,38 @@ export function mountScroll(root: HTMLElement) {
   marquee = q('.rarity-marquee');
   count = q('[data-count]');
   footer = q('.final-mask');
+  navBar = document.querySelector<HTMLElement>('.site-nav');
+  navProg = document.querySelector<HTMLElement>('[data-nav-progress]');
   words = Array.from(root.querySelectorAll<HTMLElement>('.story-word'));
   loops = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-loop]'));
-  wipe = Array.from(root.querySelectorAll<HTMLElement>('.look figure,.main-shot'));
+  wipe = Array.from(root.querySelectorAll<HTMLElement>('.look figure'));
   lines = Array.from(root.querySelectorAll<HTMLElement>('.chapter-line'));
   observeLoops();
  };
 
  function frame() {
   raf = 0;
-  if (media.matches) return;
   const vh = window.innerHeight || 1;
+  const sy = window.scrollY;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
 
-  // PASS 1: Batch all layout reads before any style/DOM mutation (zero forced reflow).
+  // Header solid backdrop + progress hairline always stay synced (even in reduced motion).
+  const isScrolled = sy > 48;
+  if (navBar && lastScrolled !== isScrolled) {
+   lastScrolled = isScrolled;
+   navBar.dataset.scrolled = isScrolled ? 'true' : 'false';
+  }
+  if (navProg) {
+   const p = clamp(sy / maxScroll).toFixed(4);
+   if (lastNavProg !== p) {
+    lastNavProg = p;
+    navProg.style.transform = `scaleX(${p})`;
+   }
+  }
+
+  if (media.matches) return;
+
+  // PASS 1: Batch all layout reads before any style mutation.
   const storyRect = story ? story.getBoundingClientRect() : null;
   const marqueeRect = marquee ? marquee.getBoundingClientRect() : null;
   const countRect = count ? count.getBoundingClientRect() : null;
@@ -53,10 +77,10 @@ export function mountScroll(root: HTMLElement) {
   const lineRects = lines.map(e => e.getBoundingClientRect());
 
   // PASS 2: Apply writes only for near-viewport elements when values changed.
-  if (storyRect && storyRect.bottom > -150 && storyRect.top < vh + 150) {
-   const p = clamp(-storyRect.top / Math.max(1, storyRect.height - vh));
+  if (storyRect && storyRect.bottom > -120 && storyRect.top < vh + 120) {
+   const p = clamp((vh * 0.85 - storyRect.top) / Math.max(1, storyRect.height + vh * 0.15));
    for (let i = 0; i < words.length; i++) {
-    const val = (0.24 + 0.76 * clamp(p * (words.length + 3) - i * 0.9)).toFixed(3);
+    const val = (0.28 + 0.72 * clamp(p * (words.length + 5) - i * 0.95)).toFixed(3);
     if (lastWordOp[i] !== val) {
      lastWordOp[i] = val;
      words[i].style.opacity = val;
@@ -64,7 +88,7 @@ export function mountScroll(root: HTMLElement) {
    }
   }
   if (marquee && marqueeRect && marqueeRect.bottom > -150 && marqueeRect.top < vh + 150) {
-   const tx = (-clamp((vh - marqueeRect.top) / (vh + marqueeRect.height)) * 27).toFixed(2) + '%';
+   const tx = (-clamp((vh - marqueeRect.top) / (vh + marqueeRect.height)) * 28).toFixed(2) + '%';
    if (lastMarquee !== tx) {
     lastMarquee = tx;
     marquee.style.transform = 'translate3d(' + tx + ',0,0)';
@@ -80,8 +104,8 @@ export function mountScroll(root: HTMLElement) {
   for (let i = 0; i < wipe.length; i++) {
    const r = wipeRects[i];
    if (r.bottom < -150 || r.top > vh + 150) continue;
-   const p = clamp((vh - r.top) / (vh * 0.4));
-   const w = ((1 - p) * 12).toFixed(2) + '%';
+   const p = clamp((vh - r.top) / (vh * 0.45));
+   const w = ((1 - p) * 10).toFixed(2) + '%';
    const d = ((0.5 - p) * (i % 2 ? 12 : 6)).toFixed(1) + 'px';
    const prev = lastWipe[i];
    if (!prev || prev.w !== w || prev.d !== d) {
@@ -93,14 +117,14 @@ export function mountScroll(root: HTMLElement) {
   for (let i = 0; i < lines.length; i++) {
    const r = lineRects[i];
    if (r.bottom < -100 || r.top > vh + 100) continue;
-   const s = clamp((vh - r.top) / (vh * 0.4)).toFixed(3);
+   const s = clamp((vh - r.top) / (vh * 0.42)).toFixed(3);
    if (lastLineScale[i] !== s) {
     lastLineScale[i] = s;
     lines[i].style.transform = 'scaleX(' + s + ')';
    }
   }
   if (footer && footerRect && footerRect.bottom > -150 && footerRect.top < vh + 150) {
-   const mask = ((1 - clamp((vh - footerRect.top) / (vh * 0.45))) * 100).toFixed(1) + '%';
+   const mask = ((1 - clamp((vh - footerRect.top) / (vh * 0.48))) * 100).toFixed(1) + '%';
    if (lastFooterMask !== mask) {
     lastFooterMask = mask;
     footer.style.setProperty('--mask', mask);
@@ -109,7 +133,7 @@ export function mountScroll(root: HTMLElement) {
  }
 
  function schedule() {
-  if (!media.matches && !raf) raf = requestAnimationFrame(frame);
+  if (!raf) raf = requestAnimationFrame(frame);
  }
 
  const pickLoopSrc = (v: HTMLVideoElement) => {
@@ -125,7 +149,11 @@ export function mountScroll(root: HTMLElement) {
   observer?.disconnect();
   if (media.matches) {
    if (count) count.textContent = '10';
+   words.forEach(w => {
+    w.style.opacity = '1';
+   });
    loops.forEach(v => v.pause());
+   schedule();
    return;
   }
   observer = new IntersectionObserver(
@@ -145,7 +173,7 @@ export function mountScroll(root: HTMLElement) {
       v.pause();
      }
     }),
-   { rootMargin: '150px' }
+   { rootMargin: '160px' }
   );
   observeLoops();
   schedule();
@@ -159,7 +187,7 @@ export function mountScroll(root: HTMLElement) {
  mo.observe(root, { childList: true, subtree: true });
 
  window.addEventListener('scroll', schedule, { passive: true });
- window.addEventListener('resize', schedule);
+ window.addEventListener('resize', schedule, { passive: true });
  media.addEventListener('change', configure);
  configure();
 

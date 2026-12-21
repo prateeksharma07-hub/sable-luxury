@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { loadAtlasFrame, type LightboxPlate } from './sable-data';
 import './sable-store.css';
 
 export interface BagItem {
@@ -41,6 +42,100 @@ const SIZE_CHART = [
  { eu: '46', usM: '13', usW: '15', uk: '12', cm: '29.7' }
 ];
 
+function useDialogFocus(open: boolean, dialogRef: React.RefObject<HTMLElement | null>, onClose: () => void) {
+ const onCloseRef = useRef(onClose);
+ onCloseRef.current = onClose;
+
+ useEffect(() => {
+  if (!open) return;
+  const opener = document.activeElement as HTMLElement | null;
+  const el = dialogRef.current;
+
+  const getFocusable = () =>
+   el
+    ? Array.from(
+       el.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+       )
+      ).filter(node => node.offsetParent !== null)
+    : [];
+
+  const focusTimer = window.setTimeout(() => {
+   const focusables = getFocusable();
+   focusables[0]?.focus({ preventScroll: true });
+  }, 10);
+
+  const onKey = (e: KeyboardEvent) => {
+   if (e.key === 'Escape') {
+    e.preventDefault();
+    onCloseRef.current();
+    return;
+   }
+   if (e.key === 'Tab') {
+    const focusables = getFocusable();
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+     e.preventDefault();
+     last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+     e.preventDefault();
+     first.focus();
+    }
+   }
+  };
+
+  window.addEventListener('keydown', onKey);
+  return () => {
+   window.clearTimeout(focusTimer);
+   window.removeEventListener('keydown', onKey);
+   opener?.focus?.({ preventScroll: true });
+  };
+ }, [open, dialogRef]);
+}
+
+export function LightboxModal({
+ plate,
+ onClose
+}: {
+ plate: LightboxPlate | null;
+ onClose: () => void;
+}) {
+ const ref = useRef<HTMLDivElement>(null);
+ useDialogFocus(Boolean(plate), ref, onClose);
+ if (!plate) return null;
+
+ return (
+  <div className="sable-overlay sable-overlay--center lightbox-overlay" data-lenis-prevent onClick={onClose}>
+   <div
+    ref={ref}
+    className="lightbox-card"
+    role="dialog"
+    aria-modal="true"
+    aria-label={plate.title}
+    onClick={e => e.stopPropagation()}
+   >
+    <div className="lightbox-head">
+     <div>
+      <span className="mono gold">{plate.code}</span>
+      <h3>{plate.title}</h3>
+     </div>
+     <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close image viewer">
+      CLOSE ✕
+     </button>
+    </div>
+    <div className="lightbox-media">
+     <picture style={{ display: 'contents' }}>
+      {plate.avif && <source type="image/avif" srcSet={plate.avif} />}
+      <img src={plate.src} alt={plate.alt} />
+     </picture>
+    </div>
+   </div>
+  </div>
+ );
+}
+
 export function SizeGuideModal({
  open,
  currentSize,
@@ -52,20 +147,15 @@ export function SizeGuideModal({
  onSelectSize: (eu: string) => void;
  onClose: () => void;
 }) {
- useEffect(() => {
-  if (!open) return;
-  const onKey = (e: KeyboardEvent) => {
-   if (e.key === 'Escape') onClose();
-  };
-  window.addEventListener('keydown', onKey);
-  return () => window.removeEventListener('keydown', onKey);
- }, [open, onClose]);
+ const ref = useRef<HTMLDivElement>(null);
+ useDialogFocus(open, ref, onClose);
 
  if (!open) return null;
 
  return (
   <div className="sable-overlay sable-overlay--center" data-lenis-prevent onClick={onClose}>
    <div
+    ref={ref}
     className="size-modal"
     role="dialog"
     aria-modal="true"
@@ -96,9 +186,19 @@ export function SizeGuideModal({
        <tr
         key={row.eu}
         data-selected={currentSize === row.eu}
+        tabIndex={0}
+        role="button"
+        aria-label={`Select EU size ${row.eu}`}
         onClick={() => {
          onSelectSize(row.eu);
          onClose();
+        }}
+        onKeyDown={e => {
+         if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelectSize(row.eu);
+          onClose();
+         }
         }}
        >
         <td>{row.eu}</td>
@@ -122,21 +222,20 @@ function BagThumb({ colorwayId, colorwayName }: { colorwayId: string; colorwayNa
   if (colorwayId === 'black-lambskin') return;
   let dead = false;
   const panel = colorwayId === 'bone' ? 1 : 2;
-  const im = new Image();
-  im.onload = () => {
-   if (dead) return;
-   const c = document.createElement('canvas');
-   c.width = 200;
-   c.height = 200;
-   const ctx = c.getContext('2d');
-   if (!ctx) return;
-   ctx.drawImage(im, panel * 560, 0, 560, 560, 0, 0, 200, 200);
-   setUrl(c.toDataURL('image/webp'));
-  };
-  im.src = '/assets/rosette360/03.webp';
+  loadAtlasFrame(3)
+   .then(im => {
+    if (dead) return;
+    const c = document.createElement('canvas');
+    c.width = 200;
+    c.height = 200;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(im, panel * 560, 0, 560, 560, 0, 0, 200, 200);
+    setUrl(c.toDataURL('image/webp'));
+   })
+   .catch(() => {});
   return () => {
    dead = true;
-   im.onload = null;
   };
  }, [colorwayId]);
 
@@ -174,14 +273,8 @@ export function BagDrawer({
  onCheckout: () => void;
  onClose: () => void;
 }) {
- useEffect(() => {
-  if (!open) return;
-  const onKey = (e: KeyboardEvent) => {
-   if (e.key === 'Escape') onClose();
-  };
-  window.addEventListener('keydown', onKey);
-  return () => window.removeEventListener('keydown', onKey);
- }, [open, onClose]);
+ const ref = useRef<HTMLElement>(null);
+ useDialogFocus(open, ref, onClose);
 
  if (!open) return null;
 
@@ -191,6 +284,7 @@ export function BagDrawer({
  return (
   <div className="sable-overlay bag-overlay" data-lenis-prevent onClick={onClose}>
    <aside
+    ref={ref}
     className="bag-drawer"
     role="dialog"
     aria-modal="true"
@@ -213,7 +307,17 @@ export function BagDrawer({
      ) : (
       bag.map(item => (
        <div className="bag-row" key={item.id}>
-        <div className="bag-thumb" style={{ background: item.colorwayId === 'amber-stitch' ? '#eee9dd' : item.colorwayId === 'bone' ? '#090b0a' : 'var(--emerald)' }}>
+        <div
+         className="bag-thumb"
+         style={{
+          background:
+           item.colorwayId === 'amber-stitch'
+            ? '#eee9dd'
+            : item.colorwayId === 'bone'
+              ? '#090b0a'
+              : 'var(--emerald)'
+         }}
+        >
          <BagThumb colorwayId={item.colorwayId} colorwayName={item.colorwayName} />
         </div>
         <div>
@@ -337,18 +441,12 @@ export function CheckoutOverlay({
  onBackToBag: () => void;
  onClose: () => void;
 }) {
+ const ref = useRef<HTMLElement>(null);
  const [form, setForm] = useState<CheckoutFormState>(INITIAL_FORM);
  const [errors, setErrors] = useState<Partial<Record<keyof CheckoutFormState, string>>>({});
  const [submitting, setSubmitting] = useState(false);
 
- useEffect(() => {
-  if (!open) return;
-  const onKey = (e: KeyboardEvent) => {
-   if (e.key === 'Escape') onClose();
-  };
-  window.addEventListener('keydown', onKey);
-  return () => window.removeEventListener('keydown', onKey);
- }, [open, onClose]);
+ useDialogFocus(open, ref, onClose);
 
  if (!open) return null;
 
@@ -440,12 +538,12 @@ export function CheckoutOverlay({
     createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
    });
    setSubmitting(false);
-  }, 550);
+  }, 500);
  };
 
  return (
   <div className="sable-overlay sable-overlay--full" data-lenis-prevent>
-   <section className="checkout-page" role="dialog" aria-modal="true" aria-label="SABLE checkout">
+   <section ref={ref} className="checkout-page" role="dialog" aria-modal="true" aria-label="SABLE checkout">
     <div className="checkout-shell">
      <div className="checkout-topbar">
       <button type="button" className="checkout-back" onClick={confirmation ? onClose : onBackToBag}>
