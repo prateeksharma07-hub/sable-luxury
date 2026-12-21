@@ -1,59 +1,50 @@
-# SABLE — Drop 01: The Rosette Boot
+# SABLE / Nocturne
 
-A cinematic, scroll-choreographed luxury footwear concept storefront for **SABLE** (*Drop 01 · 300 Pairs*). Built around a single silhouette—matte black lambskin embossed with tonal panther rosettes on a sculpted rubber sole.
+An interactive storefront for the Rosette Boot. Drop 01 is a numbered edition of 300 pairs. The three finishes share one size selection and a persistent bag.
 
----
+![Opening composition with the embossed boot and luminous orbit](docs/hero.jpg)
 
-## Experience Highlights
+## Run locally
 
-- **Hero Campaign Film & Audio Envelope (`src/sable-hero.ts`):** Minimal emerald preloader (`SABLE.`) that clears as soon as the hero still decodes, silent background film preloading, tap-gated audio playback (`Wake him` / `Wake him again ↻`) with smooth fade-in/fade-out (HTMLMedia `.volume` on desktop/Android + Web Audio `GainNode` fallback for iOS Safari), `MUTE`/`UNMUTE` toggle, WebVTT + HUD captions (`He wakes`, `He walks it out`, `Look closer`), thin amber progress line, and a held final frame beneath a dark editorial scrim.
-- **Scroll Transitions & 360° Atelier Turntable (`src/sable-hero-transition.ts`, `src/RosetteTurntable.tsx`):** GSAP `ScrollTrigger` + Lenis circular emerald `clip-path` wipe anchored to the hero button, pinned 36-frame sprite-atlas turntable with progressive frame loading, and three material studies (`Black Lambskin`, `Bone`, `Amber Stitch`).
-- **3-Colorway Product Stage & Rosette Particle Burst (`src/ProductSection.tsx`):** Scroll-scrubbed background morph (`#004332` emerald → `#090b0a` obsidian → `#eee9dd` bone), dynamic headline/price transitions, and a 36-particle Canvas2D rosette burst (`1s` ease-out fade) on every colorway shift.
-- **Kinetic Showcase (`src/EditorialShowcase.tsx`):** Scroll-velocity circular orbit carousel with outlined `Anton` background typography, followed by a counter-scrolling hanging contact-line string with catenary physics and mobile touch swipe support.
-- **Interactive Storefront (`src/StoreOverlay.tsx`):** EU `36–46` size selector with an interactive `EU / US / UK / CM` Size Guide modal, `1–10` quantity stepper, slide-in bag drawer persisted in `localStorage`, and a validated concept checkout flow with order confirmation.
-- **Accessibility & Performance:** Skip link, high-contrast `:focus-visible` outlines, `>= 44×44px` mobile tap targets at `390px`, full `prefers-reduced-motion` support (opens directly on the resting last frame with no pinning/scrubbing), AVIF + WebP `<picture>` delivery, compressed H.264 + VP9 WebM loops with poster images, and route/modal code splitting.
+Use Node 22.12+ or Node 24 and a checkout with the declared packages present. No model viewer, CDN, API key, global test package or external asset server is required.
 
----
-
-## Setup & Local Development
-
-### Prerequisites
-- **Node.js** 18+ and **npm**
-
-### Install & Run
-```bash
-git clone <your-repo-url>
-cd sable-luxury
-npm install
+```sh
+git fetch origin studio/nocturne-3d
+git switch studio/nocturne-3d
 npm run dev
 ```
-Open the local URL printed by Vite (typically `http://localhost:5173/`).
 
-### Production Build & Preview
-```bash
-npm run build     # Outputs minified static bundle to dist/
-npm run preview   # Serves dist/ locally for verification
+Open the local address printed by Vite. For the production bundle and automated tests, stop the dev server and run the following.
+
+```sh
+npm run build
+npm run test:store
+npm run test:lab
+npm run preview
 ```
 
----
+The QA harness starts its own loopback preview on port 4179. It uses a temporary browser profile and test data. The default executable is Microsoft Edge on Windows. Set `BROWSER_BIN` to the full path of an installed Chromium-family browser on other systems. The scripts exit on a failed assertion. To save local screenshots, set `SABLE_SHOTS` to an existing private directory. Nothing in the scripts publishes a site or sends a transaction.
 
-## How It Was Made
+## Explore
 
-Designed and engineered as an end-to-end digital luxury flagship prototype combining generative media, motion choreography, and front-end engineering:
+- Drag the hero boot or focus it and use arrow keys. Home restores the viewing angle. The first interaction replaces the clipped product still with a WebGL mesh.
+- **Watch film** opens the original panther film, followed by a leather study and a product end frame. Video starts only on request. Use native controls or Escape. The campaign and lookbook photographs open into larger views.
+- Choose a swatch or use the collection arrows. On the runway, the middle boot rotates in 3D. The recessed boots are photographic panels. Changing finishes coordinates the light, background, description, price and shopping controls.
+- In **3D Studio**, try Profile, Rosettes, Heel and Sole. Drag to turn, use the arrow keys to turn and tilt, use + and − for zoom, and Home to reset. Vertical touch scrolling remains native. View photos offers six still angles of each finish. The detailed editorial plates show Black Lambskin.
+- Select EU 36–46 directly or via the EU / US / UK / cm chart. Bag lines combine by finish and size, capped at ten. The old `sable-bag` format is accepted. Prices are taken from the product data.
 
-1. **Higgsfield (Generative Film, Stills & 360° Turntable):**
-   - Generated the emerald-studio black panther campaign film (`film.mp4` / `film.webm`), atmospheric texture loops (`rosette`, `smoke`, `leather`, `light`), editorial lookbook photography, and the 36-angle 3-colorway turntable sprite atlases (`rosette360/00..35.webp`) with a unified `#004332` / `#090b0a` / `#d9ab55` palette.
-2. **Codex / Antigravity (Architecture, Engineering & Optimization):**
-   - Conducted a full design, motion, accessibility, and mobile audit, then built the modular React + TypeScript storefront (`ProductSection`, `EditorialShowcase`, `StoreOverlay`, `sable-hero`).
-   - Engineered custom Canvas2D rosette particle physics, a hybrid iOS/Android audio fade controller, responsive `390px` touch gestures, `prefers-reduced-motion` fallbacks, and an AVIF/WebP/H.264/WebM media pipeline + Vite bundle splitting verified with mobile Lighthouse.
-3. **GSAP + Lenis (Motion & Scroll Choreography):**
-   - Powered the `ScrollTrigger`-scrubbed hero zoom, per-letter headline exit, circular emerald `clip-path` reveal, pinned 360° boot turntable, and 3-colorway product background/contrast morphing paired with Lenis smooth wheel scrolling.
-4. **Render (Static Deployment):**
-   - Built as a zero-backend static React/Vite application (`dist/`) ready for instant hosting on **Render** as a Static Site:
-     - **Build Command:** `npm install && npm run build`
-     - **Publish Directory:** `dist`
-   - *(Also includes `vercel.json` for zero-config Vite deployment on Vercel.)*
+![3D studio and checkout options](docs/studio.jpg)
 
----
+| Mobile opening | Collection |
+| --- | --- |
+| ![Mobile hero](docs/mobile.jpg) | ![Mobile runway](docs/carousel.jpg) |
 
-*Note: Checkout and Drop 02 dispatch signup are local concept interactions (`localStorage`) with no live payment processor or mailing-list backend connected.*
+## What is rendered
+
+`src/boot.ts` generates an indexed mesh from a lofted upper, collar, pull, welt, outsole and separate lugs. A WebGL 2 shader uses the profile image, a mirrored grain sample, geometry normals and finish-specific color and stitching. The model is an artistic reconstruction. The reverse, sole, grain repetition and tone can differ from the physical product. Use supplier CAD or a calibrated scan before relying on it for dimensional or color proofing.
+
+`src/Orbit.tsx` handles the opening and runway. `src/Studio.tsx` owns the inspection camera and fallback. `src/Nocturne.tsx` composes the graphic and film sequences. The orbital light, particles and perspective use SVG and CSS. The stills, video and textures come from the repository’s existing campaign assets. There is no downloaded third-party model or copied reference artwork. The opening profile is traced with an SVG clipping path. Video editing is done at playback time using the existing encodes.
+
+`src/sable-data.ts` holds the three finishes. `src/App.tsx` coordinates the storefront. `src/StoreOverlay.tsx` implements the size guide, bag, checkout and image viewer. Checkout is a local simulation. **Use Fill demo details and never enter a real card.** No charge, fulfillment, email, inventory reservation or subscription is created. The Drop 02 form stores an email on this device only.
+
+See [measurement notes and limitations](PERF_REPORT.md).

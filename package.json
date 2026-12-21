@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:store": "node qa/run.mjs flow && node qa/run.mjs interact && node qa/run.mjs interact fallback",
-    "test:lab": "node qa/run.mjs perf"
+    "test:lab": "node qa/run.mjs perf && node qa/run.mjs scroll"
   },
   "dependencies": {
     "react": "^19.2.0",
