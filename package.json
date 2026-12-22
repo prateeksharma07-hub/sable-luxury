@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:store": "node qa/run.mjs flow && node qa/run.mjs interact && node qa/run.mjs interact fallback",
+    "test:store": "node qa/run.mjs intro && node qa/run.mjs flow && node qa/run.mjs interact && node qa/run.mjs interact fallback",
     "test:lab": "node qa/run.mjs perf && node qa/run.mjs scroll"
   },
   "dependencies": {

@@ -1,0 +1,73 @@
+/* Avoid painting or animating the storefront behind an opaque film.
+   Restore it before the dissolve so the product arrives with the cut. */
+#root:has(.entry[data-leaving=false]) > [inert] {
+ content-visibility:hidden; contain-intrinsic-size:auto 100svh;
+}
+.entry {
+ position:fixed; inset:0; margin:0; padding:0; border:0;
+ width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none;
+ overflow:hidden; background:radial-gradient(ellipse at 50% 53%,#104237,#020c0a 75%);
+ color:var(--bone); transition:opacity .32s ease-in;
+}
+.entry::backdrop { background:transparent }
+.entry[data-leaving=true] { opacity:0 }
+.entry video,.entryStill {
+ position:absolute; inset:0; margin:auto; display:block; width:100%; max-width:205vh;
+ height:min(100%,72vw); object-fit:cover;
+ mask-image:linear-gradient(transparent,black 12%,black 87%,transparent);
+}
+.entry video { opacity:0 }
+.entry.running video { opacity:1 }
+.entry.running .entryStill { visibility:hidden }
+.entry::before {
+ content:""; position:absolute; z-index:1; inset:0; pointer-events:none;
+ background:linear-gradient(#01080699,transparent 23%,transparent 73%,#010806c9);
+}
+.entryMark {
+ position:absolute; z-index:1; left:0; width:100%; text-align:center;
+ top:max(6%,env(safe-area-inset-top)); font:400 clamp(32px,3.1vw,68px)/1 var(--serif);
+ letter-spacing:.3em; padding-left:.3em; text-shadow:0 2px 18px #00100f;
+ animation:entryMark 1.2s var(--ease) both;
+}
+@keyframes entryMark { from { opacity:0; transform:translateY(-6px) scale(.94) } }
+.entryBar {
+ position:absolute; z-index:1; bottom:max(4%,env(safe-area-inset-bottom));
+ left:max(var(--pad),env(safe-area-inset-left)); right:max(var(--pad),env(safe-area-inset-right));
+ display:flex; align-items:center; gap:clamp(12px,3vw,72px);
+}
+.entryBar button {
+ display:flex; align-items:center; gap:10px; white-space:nowrap;
+ font:500 11px/1.3 Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase;
+}
+.entryBar button:hover,.entryBar svg { color:var(--amber) }
+.entryBar button:focus-visible {
+ border-radius:24px; outline:2px solid var(--amber); outline-offset:6px; box-shadow:none;
+}
+.entrySound { order:-1 }
+.entrySkip { order:1 }
+.entryBar div { flex:1; height:1px; background:#fff4 }
+.entryBar i {
+ display:block; height:100%; background:var(--amber); box-shadow:0 0 6px #f7ca7ca6;
+ transform-origin:left; transform:scaleX(var(--played,0)); transition:transform .26s linear;
+}
+@media (min-aspect-ratio:7/5) {
+ .entry { background:#020c0a }
+ .entry video,.entryStill { mask-image:none }
+ .entryMark { animation:none }
+}
+@media (max-aspect-ratio:1/1) {
+ .entry video,.entryStill {
+  /* Widen the frame as the second subject enters from the right. */
+  height:72vw; transform:scale(1.55); transition:transform 1.2s cubic-bezier(.4,0,.2,1);
+  mask-image:linear-gradient(transparent,black 15%,black 86%,transparent);
+ }
+ .entry.wideShot video { transform:scale(1) }
+ .entryMark { top:max(12%,env(safe-area-inset-top)); font-size:clamp(32px,10vw,64px) }
+ .entryBar { bottom:max(8%,env(safe-area-inset-bottom)) }
+}
+@media (max-width:480px) {
+ .entryBar button { font-size:10px; letter-spacing:.09em; gap:6px }
+}
+@media (prefers-reduced-motion:reduce) {
+ .entry,.entry * { transition:none; animation:none }
+}

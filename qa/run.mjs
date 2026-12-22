@@ -4,7 +4,7 @@ import path from 'node:path'
 import os from 'node:os'
 import {preview} from 'vite'
 const scenario=process.argv[2] || 'flow'
-if(!['flow','interact','perf','scroll'].includes(scenario))throw Error('Choose flow, interact, perf or scroll')
+if(!['intro','flow','interact','perf','scroll'].includes(scenario))throw Error('Choose intro, flow, interact, perf or scroll')
 const browser=process.env.BROWSER_BIN || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 if(!fs.existsSync(browser))throw Error('Set BROWSER_BIN to an installed Chromium browser')
 const server=await preview({preview:{host:'127.0.0.1',port:4179,strictPort:true}})

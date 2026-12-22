@@ -3,6 +3,7 @@ export default async({go,js,size,send,shot,delay,key,click})=>{
  const check=async(expr,label)=>{if(!await js(expr)) throw Error(label);console.log("PASS",label)}
  if(fallback)await send("Emulation.setEmulatedMedia",{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
  await size(1440,900);await go('');await delay(850)
+ if(await js('!!document.querySelector(".entry")'))await key('Escape')
  await check('document.querySelector(".mast").innerText.includes("3D Studio")&&document.querySelector(".mast").innerText.includes("Bag (0)")','nav text')
  const drag=async(selector)=>{
   const [x,y]=await js("(()=>{const b=document.querySelector('"+selector+"').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()")

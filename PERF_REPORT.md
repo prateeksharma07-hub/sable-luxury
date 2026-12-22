@@ -2,7 +2,17 @@
 
 Tested on 22 December 2026 with a production build of the new storefront based on `d4fe9db`. These are local lab samples. There is no production field dataset or user telemetry.
 
-## Five shopping visits per viewport
+## Opening film update
+
+The measurements below predate the opening film. No field p75 or updated Chromium vitals were obtained for this revision. The current lab script clears the intro marker per navigation and waits for the storefront to unlock before shopping. LCP alone cannot tell you when the modal has released focus.
+
+The production build passed with existing Vite 7.3.8 and React 19.3.1. Both MP4s decoded fully with FFmpeg. They contain 97 frames over 4.042 seconds and their AAC streams match the source by SHA-256. The HD file adds 1.14 MB on a typical eligible first visit. UHD adds 2.97 MB in place of HD when selected automatically. Skipping can cancel an unfinished transfer.
+
+Local WebKitGTK testing used a software display, a loopback server and framed viewports. At 390 × 844 the player reported 1920 pixels wide, reached 4.042 seconds and fired ended. At 1024 × 700 the last observed media time was 3.968 seconds before the store appeared. At both sizes the test chose Bone, selected EU 42 from the size guide, checked a $940 bag and completed demo checkout. At 1440 × 900 a slow decoder triggered the startup fallback and checkout still completed. Startup proved variable. The final desktop adjustment removed the full-frame mask on wide screens and allows an extra 600 ms if metadata is already present. Only the 1024 × 700 shopping run was repeated after this adjustment.
+
+Separate checks covered Skip intro, a repeat visit and a direct product hash. An initial replay probe timed out before it could select UHD. In a dedicated replay run the 4K control requested the UHD file and the video reported 3840 pixels wide. No physical handset, speaker output or sustained 4K frame rate was tested. Nine simulated selection checks covered device width, decoder capability, reduced motion, network preferences and deep links. The full Chromium regression harness could not run in the resumed workspace because the browser binary was unavailable.
+
+## Five shopping visits per viewport before the opening film
 
 | Viewport | LCP p75 / worst | Event Timing proxy p75 / worst | CLS p75 / worst |
 | --- | --- | --- | --- |

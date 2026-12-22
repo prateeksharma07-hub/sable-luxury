@@ -2,6 +2,7 @@ export default async({go,size,send,js,click,delay,key,shot})=>{
  const check=async(expr,label)=>{if(!await js(expr)){console.error('FAILED',label,await js('[document.activeElement.outerHTML.slice(0,120),document.querySelector("[role=dialog]")?.innerText.slice(0,260),location.hash]'));await shot('failed');throw Error(label)}console.log('PASS',label)}
  for(const [w,h] of [[390,844],[1440,900]]){
  await size(w,h);await go('');await delay(350)
+ if(await js('!!document.querySelector(".entry")'))await key('Escape')
  await click('.hero .dial button:last-child')
  await check('document.querySelector(".choice").textContent.includes("940")','Bone price')
  await click('.lead a');await delay(300)

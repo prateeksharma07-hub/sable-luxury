@@ -4,6 +4,7 @@ export default async function scroll({go,js,send,delay,size}){
   await send('Emulation.setCPUThrottlingRate',{rate})
   await go('?scroll='+width)
   await delay(1200)
+  for(let i=0;i<70&&await js('!!document.querySelector(".entry")');i++)await delay(100)
   const result=await js(`new Promise(resolve=>{
    const bottom=document.documentElement.scrollHeight-innerHeight
    const gaps=[]

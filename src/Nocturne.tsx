@@ -1,4 +1,5 @@
 import {Orbit} from './Orbit';
+import {hd, uhd, replaySource} from './Entry';
 import {useEffect, useRef, useState} from 'react';
 import {PRODUCT_COLORWAYS as finishes, type LightboxPlate} from './sable-data';
 
@@ -82,6 +83,7 @@ export function Hero({index,select,play}:Selector){
  </section>
 }
 export function Film({close}:{close:()=>void}){
+ const [quality,setQuality]=useState(replaySource);
  const dialog=useRef<HTMLDialogElement>(null);
  const [scene,setScene]=useState(0);
  const [error,setError]=useState(false);
@@ -92,10 +94,14 @@ export function Film({close}:{close:()=>void}){
  },[]);
  const name=scene===0?'film':'leather';
  return <dialog className="cinema" ref={dialog} aria-label="SABLE campaign film" onCancel={close}>
-  <div className="row"><span className="brand">SABLE</span><button onClick={close}>Close ✕</button></div>
+  <div className="row"><span className="brand">SABLE</span>
+   {!scene&&<button className="micro" aria-label="4K upscale" aria-pressed={quality===uhd}
+    onClick={()=>{setError(false);setQuality(quality===uhd?hd:uhd)}}>{quality===uhd?'4K ✓':'4K'}</button>}
+   <button onClick={close}>Close ✕</button></div>
   {scene===2?<div className="endFilm"><Frame index={0}/><h2>Rosette Boot</h2><button className="under" onClick={()=>setScene(0)}>Replay film ↻</button></div>:
-  <video key={scene} playsInline autoPlay controls poster={'/assets/'+(scene?'leather-poster':'first')+'.webp'} onEnded={()=>setScene(scene+1)} onError={()=>setError(true)} muted={scene===1}>
-   <source type="video/webm" src={'/assets/'+name+'.webm'}/><source type="video/mp4" src={'/assets/'+name+'.mp4'}/>
+  <video key={scene+quality} playsInline autoPlay controls poster={'/assets/'+(scene?'leather-poster':'first')+'.webp'} onEnded={()=>setScene(scene+1)} onError={()=>setError(true)} muted={scene===1}>
+   {!scene&&quality.endsWith('.mp4')&&<source type="video/mp4" src={quality}/>}
+   <source type="video/webm" src={'/assets/'+name+'.webm'}/><source type="video/mp4" src={'/assets/'+name+'.mp4'} onError={()=>setError(true)}/>
    {!scene&&<track kind="captions" label="English" srcLang="en" src="/assets/film.vtt"/>}
   </video>}
   {error&&<p role="alert">Playback unavailable. Explore the stills below.</p>}

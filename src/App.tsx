@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import './sable.css';
 import { PRODUCT_COLORWAYS as finishes, EU_SIZES, type LightboxPlate, type ProductColorway } from './sable-data';
 import type { BagItem, OrderConfirmation } from './StoreOverlay';
 import { Hero, Campaign, Collection, Lookbook, Film, Arrow, Frame } from './Nocturne';
 import Studio from './Studio';
+import {Entry, shouldShowEntry} from './Entry';
 
 const SizeGuideModal = lazy(() => import('./StoreOverlay').then(m => ({ default: m.SizeGuideModal })));
 const BagDrawer = lazy(() => import('./StoreOverlay').then(m => ({ default: m.BagDrawer })));
@@ -29,6 +30,8 @@ function readBag(): BagItem[] {
 }
 
 export default function Sable() {
+ const [entry, setEntry] = useState(shouldShowEntry);
+ const enterStore = useCallback(()=>setEntry(false),[]);
  const [film, setFilm] = useState(false);
  const [menu, setMenu] = useState(false);
  const [quantity, setQuantity] = useState(1);
@@ -49,7 +52,7 @@ export default function Sable() {
 
 
  const cw = finishes[colorwayIndex];
- const locked = bagOpen || sizeGuideOpen || checkoutOpen || !!lightbox || film;
+ const locked = entry || bagOpen || sizeGuideOpen || checkoutOpen || !!lightbox || film;
  useEffect(() => {
   try { setSigned(!!localStorage.getItem('sable-drop02')) } catch {}
   const key = (e:KeyboardEvent) => {
@@ -163,6 +166,7 @@ export default function Sable() {
     <div className="row micro"><span>© SABLE · Drop 01</span><a href="#top">Back to top ↑</a></div>
    </footer>
   </div>
+  {entry && <Entry close={enterStore}/>}
   {film && <Film close={()=>setFilm(false)}/>}
    {sizeGuideOpen && (
     <Suspense fallback={null}>
