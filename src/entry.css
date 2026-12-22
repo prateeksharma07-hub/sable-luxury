@@ -58,8 +58,8 @@
 @media (max-aspect-ratio:1/1) {
  .entry video,.entryStill {
   /* Widen the frame as the second subject enters from the right. */
-  height:72vw; transform:scale(1.55); transition:transform 1.2s cubic-bezier(.4,0,.2,1);
-  mask-image:linear-gradient(transparent,black 15%,black 86%,transparent);
+  height:60vw; transform:scale(1.18); transform-origin:70% center; transition:transform 1.2s cubic-bezier(.4,0,.2,1);
+  mask-image:linear-gradient(transparent,black 8%,black 93%,transparent);
  }
  .entry.wideShot video { transform:scale(1) }
  .entryMark { top:max(12%,env(safe-area-inset-top)); font-size:clamp(32px,10vw,64px) }

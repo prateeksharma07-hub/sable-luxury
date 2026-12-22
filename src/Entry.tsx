@@ -1,7 +1,7 @@
 import {useLayoutEffect, useRef, useState} from 'react';
 import './entry.css';
 
-const sessionKey = 'sable-entry-v1';
+const sessionKey = 'sable-entry-v2';
 const reduced = '(prefers-reduced-motion: reduce)';
 function network() {
  return (navigator as Navigator & {connection?:{saveData?:boolean; effectiveType?:string}}).connection;
@@ -16,30 +16,10 @@ export function shouldShowEntry() {
  try { return !sessionStorage.getItem(sessionKey) } catch { return true }
 }
 
-export const hd = '/assets/nocturne-hd.mp4';
-export const uhd = '/assets/nocturne-4k.mp4';
+export const hd = '/assets/instinct.mp4';
+export const compact = '/assets/instinct-720.mp4';
 export function replaySource() {
- if (conserveData() || network()?.effectiveType === '3g') return '/assets/film.webm';
- return hd;
-}
-
-// Only spend UHD bandwidth on large displays with a smooth decoder.
-async function openingSource(video:HTMLVideoElement) {
- const normal = replaySource();
- if (!video.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"')) return '/assets/film.webm';
- if (normal!==hd && !video.canPlayType('video/webm; codecs="vp9, opus"')) return '/assets/film.mp4';
- if (normal !== hd || innerWidth < 1200 || innerWidth * devicePixelRatio < 2560 ||
-     !navigator.mediaCapabilities?.decodingInfo) return normal;
- try {
-  const result = await Promise.race([
-   navigator.mediaCapabilities.decodingInfo({type:'file',video:{
-    contentType:'video/mp4; codecs="avc1.640c33"', width:3840, height:2160,
-    bitrate:5900000, framerate:24
-   }}),
-   new Promise<null>(resolve=>setTimeout(()=>resolve(null),120))
-  ]);
-  return result?.supported && result.smooth ? uhd : normal;
- } catch { return normal }
+ return conserveData() || network()?.effectiveType === '3g' ? compact : hd;
 }
 
 export function Entry({close}:{close:()=>void}) {
@@ -54,41 +34,38 @@ export function Entry({close}:{close:()=>void}) {
   let live = true;
   dialog.showModal();
   try { sessionStorage.setItem(sessionKey,'1') } catch {}
-  let startLimit:number|undefined;
+  // A busy decoder may be making progress even before the first paint.
+  // Bound startup and abandon stalls without cutting off a healthy ten-second film.
+  let guard = window.setTimeout(close,4000);
+  const initial = performance.now();
   const loading = () => {
-   startLimit = window.setTimeout(()=>{
-    // Metadata can arrive before a software decoder has produced its first frame.
-    if (video.readyState >= 1) startLimit = window.setTimeout(close,600);
-    else close();
-   },1800);
+   if (dialog.classList.contains('running')) return;
+   window.clearTimeout(guard);
+   guard=window.setTimeout(close,Math.max(0,Math.min(2400,4500-(performance.now()-initial))));
   };
-  const endLimit = window.setTimeout(close,6500);
   const started = () => {
-   window.clearTimeout(startLimit);
+   window.clearTimeout(guard);
+   guard = window.setTimeout(close,14000);
    dialog.classList.add('running');
   };
   const finish = () => { if (live) close() };
   const progress = () => {
    if (!video.duration) return;
    dialog.style.setProperty('--played',String(video.currentTime/video.duration));
-   if (video.currentTime >= 1.8) dialog.classList.add('wideShot');
+   if (video.currentTime >= 1.35) dialog.classList.add('wideShot');
   };
-  video.addEventListener('loadstart',loading,{once:true});
+  video.addEventListener('progress',loading);
   video.addEventListener('playing',started);
   video.addEventListener('timeupdate',progress);
   motion.addEventListener('change',finish);
   window.addEventListener('hashchange',finish);
   video.muted = true;
-  openingSource(video).then(src=>{
-   if (!live) return;
-   video.src = src;
-   video.play().catch(finish);
-  });
+  video.src = innerWidth < 760 ? compact : replaySource();
+  video.play().catch(finish);
   return ()=>{
    live = false;
-   window.clearTimeout(startLimit);
-   window.clearTimeout(endLimit);
-   video.removeEventListener('loadstart',loading);
+   window.clearTimeout(guard);
+   video.removeEventListener('progress',loading);
    video.removeEventListener('playing',started);
    video.removeEventListener('timeupdate',progress);
    motion.removeEventListener('change',finish);
@@ -107,11 +84,11 @@ export function Entry({close}:{close:()=>void}) {
 
  return <dialog className="entry" ref={modal} aria-label="SABLE opening film"
   data-leaving={leaving} onCancel={e=>{e.preventDefault();close()}}>
-  <img className="entryStill" src="/assets/first.webp" alt="" fetchPriority="high"/>
+  <img className="entryStill" src="/assets/instinct.webp" alt="" fetchPriority="high"/>
   <video ref={player} muted={!sound} playsInline preload="auto" disablePictureInPicture
    aria-label="A black panther strides alongside the Rosette Boot"
    onEnded={()=>setLeaving(true)} onError={close}>
-   <track kind="captions" label="English" srcLang="en" src="/assets/film.vtt"/>
+   <track kind="captions" label="English" srcLang="en" src="/assets/instinct.vtt"/>
   </video>
   <div className="entryMark">SABLE</div>
   <div className="entryBar">

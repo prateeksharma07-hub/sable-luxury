@@ -27,13 +27,13 @@ The QA harness starts its own loopback preview on port 4179. It uses a temporary
 
 ## Opening film
 
-![Opening film with the SABLE wordmark and playback controls](docs/entry.jpg)
+[View ten frames of the new cut](docs/instinct.jpg)
 
-Open the home page in a fresh tab session without a URL fragment. The 4.04-second campaign plays muted and dissolves into the interactive product. Use Sound for audio and captions. Skip intro or Escape goes straight to the store. Replay the film with **Watch film** and use **4K** to restart the first scene at full resolution.
+The 10-second campaign plays once per tab session on the home page. Sound enables audio and captions. Skip intro or Escape enters the store immediately. Reduced motion, data saver, 2G and deep links bypass playback. A progress-aware startup timeout (4.5 seconds maximum) and a 14-second playback guard release the storefront on playback trouble. To repeat the intro, remove `sable-entry-v2` from session storage.
 
-The entry uses the original 854 × 480 campaign. The 97 frames were graded for emerald shadows and golden highlights, sharpened and resized to 1920 × 1080 (1,136,862 bytes) and 3840 × 2160 (2,969,713 bytes). These are H.264 upscales with the original AAC audio, not native UHD footage. Portrait framing opens up as the boot enters. The film is prerecorded. Product rotation remains independent and interactive.
+Both players use the same edit. The intro selects 720p below 760 CSS pixels wide. Both players select 720p for 3G and otherwise use 1080p. Watch film also has a manual resolution switch that restarts playback.
 
-The opening defaults to HD. Large screens (at least 1200 CSS pixels and 2560 device pixels wide) get UHD when the browser reports smooth decoding. 3G uses the smaller original film. Save-Data, 2G, reduced motion, deep links and repeat visits within a tab bypass the intro. Blocked playback and errors exit automatically. A startup timer allows 1.8 seconds from the media load event and an extra 600 ms if metadata has arrived. The overall limit is 6.5 seconds. To retest, use a new private session or remove the `sable-entry-v1` key from session storage.
+The opening and closing studies use the existing campaign photographs with camera moves and a moving light. The original 854 × 480 panther walk appears from 2.08 to 4.04 seconds, blended into the campaign still. A split view at 5.125 seconds shows the leather and walking model. The product profile enters at 7.625 seconds. The audio blends the original opening with a synthesized tonal bed. This is an edited film using mixed source resolutions. The 3D viewer remains separate.
 
 ## Explore
 

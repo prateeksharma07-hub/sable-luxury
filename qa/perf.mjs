@@ -2,7 +2,7 @@
 // interaction is an INP proxy. No field data is collected.
 export default async function measure({go,js,send,delay,click,size,key}) {
  function observe(){
-  sessionStorage.removeItem('sable-entry-v1')
+  sessionStorage.removeItem('sable-entry-v2')
   const record=window.metrics={lcp:0,cls:0,interactions:{},longTasks:0}
   const watch=(type,cb)=>new PerformanceObserver(list=>list.getEntries().forEach(cb)).observe({type,buffered:true,...(type==='event'?{durationThreshold:16}:{})})
   watch('largest-contentful-paint',e=>{record.lcp=e.startTime;record.element=e.element?.tagName})
@@ -25,7 +25,7 @@ export default async function measure({go,js,send,delay,click,size,key}) {
    await send('Network.clearBrowserCache')
    await go('?lab='+width+'-'+run)
    await delay(1550)
-   for(let i=0;i<70&&await js('!!document.querySelector(".entry")');i++)await delay(100)
+   for(let i=0;i<150&&await js('!!document.querySelector(".entry")');i++)await delay(100)
    if(await js('!!document.querySelector(".entry")'))throw Error('Opening did not finish')
    await click('.hero .dial button:last-child')
    await delay(350)

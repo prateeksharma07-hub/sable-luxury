@@ -2,7 +2,17 @@
 
 Tested on 22 December 2026 with a production build of the new storefront based on `d4fe9db`. These are local lab samples. There is no production field dataset or user telemetry.
 
-## Opening film update
+## Instinct / ten-second campaign
+
+The production build passed with Vite 7.3.8. FFprobe measured 240 frames in each H.264 encode, 10.000 seconds at 24 fps, with AAC audio. Full HD is 1920 × 1080, 8,166,180 bytes. The compact encode is 1280 × 720, 3,041,426 bytes. Neither is a native 4K capture. The original action and leather clips were both 854 × 480. The two older Nocturne MP4s were 97-frame upscales.
+
+[Ten samples from the decoded film](docs/instinct.jpg) show the composition once per second. The opening is based on the 1344 × 752 cover shot. The walking footage is still softer than the photographic shots. The new detail sequence places two 880 × 1168 photographs alongside each other instead of enlarging the low-resolution leather clip. No new product features were synthesized.
+
+The tests below used a local loopback server, software rendering and WebKitGTK. They do not establish physical device performance, field vitals or an uninterrupted 24 fps. The first cold intro probe triggered the startup fallback. The campaign reported 1920 × 1080, reached 10 seconds, fired ended and displayed the product end card. The software decoder stalled during playback. Speaker output was not tested.
+
+The intro at 390 × 844 loaded the compact file and reported 1280 × 720. Screenshots showed the panther close-up and walking shot. During a slow run the last sampled position was 7 seconds before the guard released the storefront. A separate campaign repeat timed out waiting for the end card. These are functional checks, not a guarantee of smooth playback. The updated Chromium test includes assertions for both resolutions and a natural end. Chromium was unavailable in this workspace.
+
+## Historical opening film tests (superseded 4-second cut)
 
 The measurements below predate the opening film. No field p75 or updated Chromium vitals were obtained for this revision. The current lab script clears the intro marker per navigation and waits for the storefront to unlock before shopping. LCP alone cannot tell you when the modal has released focus.
 

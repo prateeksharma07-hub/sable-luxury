@@ -1,5 +1,5 @@
 import {Orbit} from './Orbit';
-import {hd, uhd, replaySource} from './Entry';
+import {hd, compact, replaySource} from './Entry';
 import {useEffect, useRef, useState} from 'react';
 import {PRODUCT_COLORWAYS as finishes, type LightboxPlate} from './sable-data';
 
@@ -92,17 +92,16 @@ export function Film({close}:{close:()=>void}){
   d.showModal();
   return ()=>d.close();
  },[]);
- const name=scene===0?'film':'leather';
  return <dialog className="cinema" ref={dialog} aria-label="SABLE campaign film" onCancel={close}>
   <div className="row"><span className="brand">SABLE</span>
-   {!scene&&<button className="micro" aria-label="4K upscale" aria-pressed={quality===uhd}
-    onClick={()=>{setError(false);setQuality(quality===uhd?hd:uhd)}}>{quality===uhd?'4K ✓':'4K'}</button>}
+   {scene!==2&&<button className="micro" aria-label="Full HD" aria-pressed={quality===hd}
+    onClick={()=>{setError(false);setQuality(quality===hd?compact:hd)}}>{quality===hd?'1080p':'720p'}</button>}
    <button onClick={close}>Close ✕</button></div>
   {scene===2?<div className="endFilm"><Frame index={0}/><h2>Rosette Boot</h2><button className="under" onClick={()=>setScene(0)}>Replay film ↻</button></div>:
-  <video key={scene+quality} playsInline autoPlay controls poster={'/assets/'+(scene?'leather-poster':'first')+'.webp'} onEnded={()=>setScene(scene+1)} onError={()=>setError(true)} muted={scene===1}>
-   {!scene&&quality.endsWith('.mp4')&&<source type="video/mp4" src={quality}/>}
-   <source type="video/webm" src={'/assets/'+name+'.webm'}/><source type="video/mp4" src={'/assets/'+name+'.mp4'} onError={()=>setError(true)}/>
-   {!scene&&<track kind="captions" label="English" srcLang="en" src="/assets/film.vtt"/>}
+  <video key={quality} playsInline autoPlay controls poster="/assets/instinct.webp"
+   onTimeUpdate={e=>{if(!e.currentTarget.ended)setScene(e.currentTarget.currentTime>=5.125?1:0)}}
+   onEnded={()=>setScene(2)} onError={()=>setError(true)} src={quality}>
+   <track kind="captions" label="English" srcLang="en" src="/assets/instinct.vtt"/>
   </video>}
   {error&&<p role="alert">Playback unavailable. Explore the stills below.</p>}
   <div className="row micro"><span>{['I / Instinct','II / Leather','III / Form'][scene]}</span><a href="#atelier" onClick={close}>3D Studio ↗</a></div>
