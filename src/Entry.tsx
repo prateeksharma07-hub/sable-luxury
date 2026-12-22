@@ -1,7 +1,7 @@
 import {useLayoutEffect, useRef, useState} from 'react';
 import './entry.css';
 
-const sessionKey = 'sable-entry-v2';
+const sessionKey = 'sable-entry-v3';
 const reduced = '(prefers-reduced-motion: reduce)';
 function network() {
  return (navigator as Navigator & {connection?:{saveData?:boolean; effectiveType?:string}}).connection;
@@ -16,8 +16,8 @@ export function shouldShowEntry() {
  try { return !sessionStorage.getItem(sessionKey) } catch { return true }
 }
 
-export const hd = '/assets/instinct.mp4';
-export const compact = '/assets/instinct-720.mp4';
+export const hd = '/assets/instinct.mp4?stride=1';
+export const compact = '/assets/instinct-720.mp4?stride=1';
 export function replaySource() {
  return conserveData() || network()?.effectiveType === '3g' ? compact : hd;
 }
@@ -52,7 +52,7 @@ export function Entry({close}:{close:()=>void}) {
   const progress = () => {
    if (!video.duration) return;
    dialog.style.setProperty('--played',String(video.currentTime/video.duration));
-   if (video.currentTime >= 1.35) dialog.classList.add('wideShot');
+   if (video.currentTime >= 0.25) dialog.classList.add('wideShot');
   };
   video.addEventListener('progress',loading);
   video.addEventListener('playing',started);
@@ -86,7 +86,7 @@ export function Entry({close}:{close:()=>void}) {
   data-leaving={leaving} onCancel={e=>{e.preventDefault();close()}}>
   <img className="entryStill" src="/assets/instinct.webp" alt="" fetchPriority="high"/>
   <video ref={player} muted={!sound} playsInline preload="auto" disablePictureInPicture
-   aria-label="A black panther strides alongside the Rosette Boot"
+   aria-label="A black panther approaches beside a model in a long leather coat, followed by the Rosette Boot"
    onEnded={()=>setLeaving(true)} onError={close}>
    <track kind="captions" label="English" srcLang="en" src="/assets/instinct.vtt"/>
   </video>

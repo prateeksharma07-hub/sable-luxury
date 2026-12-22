@@ -99,7 +99,7 @@ export function Film({close}:{close:()=>void}){
    <button onClick={close}>Close ✕</button></div>
   {scene===2?<div className="endFilm"><Frame index={0}/><h2>Rosette Boot</h2><button className="under" onClick={()=>setScene(0)}>Replay film ↻</button></div>:
   <video key={quality} playsInline autoPlay controls poster="/assets/instinct.webp"
-   onTimeUpdate={e=>{if(!e.currentTarget.ended)setScene(e.currentTarget.currentTime>=5.125?1:0)}}
+   onTimeUpdate={e=>{if(!e.currentTarget.ended)setScene(e.currentTarget.currentTime>=136/24?1:0)}}
    onEnded={()=>setScene(2)} onError={()=>setError(true)} src={quality}>
    <track kind="captions" label="English" srcLang="en" src="/assets/instinct.vtt"/>
   </video>}

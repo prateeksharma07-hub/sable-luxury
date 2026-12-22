@@ -2,7 +2,7 @@
 // interaction is an INP proxy. No field data is collected.
 export default async function measure({go,js,send,delay,click,size,key}) {
  function observe(){
-  sessionStorage.removeItem('sable-entry-v2')
+  sessionStorage.removeItem('sable-entry-v3')
   const record=window.metrics={lcp:0,cls:0,interactions:{},longTasks:0}
   const watch=(type,cb)=>new PerformanceObserver(list=>list.getEntries().forEach(cb)).observe({type,buffered:true,...(type==='event'?{durationThreshold:16}:{})})
   watch('largest-contentful-paint',e=>{record.lcp=e.startTime;record.element=e.element?.tagName})

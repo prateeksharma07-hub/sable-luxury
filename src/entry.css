@@ -12,7 +12,7 @@
 .entry::backdrop { background:transparent }
 .entry[data-leaving=true] { opacity:0 }
 .entry video,.entryStill {
- position:absolute; inset:0; margin:auto; display:block; width:100%; max-width:205vh;
+ position:absolute; inset:0; margin:auto; display:block; width:100%; max-width:177.778vh;
  height:min(100%,72vw); object-fit:cover;
  mask-image:linear-gradient(transparent,black 12%,black 87%,transparent);
 }
@@ -57,7 +57,7 @@
 }
 @media (max-aspect-ratio:1/1) {
  .entry video,.entryStill {
-  /* Widen the frame as the second subject enters from the right. */
+  /* Widen the frame before the full-length shot. */
   height:60vw; transform:scale(1.18); transform-origin:70% center; transition:transform 1.2s cubic-bezier(.4,0,.2,1);
   mask-image:linear-gradient(transparent,black 8%,black 93%,transparent);
  }

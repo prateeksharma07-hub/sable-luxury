@@ -3,7 +3,7 @@ export default async function intro({go,js,send,size,click,key,delay,shot}) {
   if(!await js(expr))throw Error(label)
   console.log('PASS',label)
  }
- const clear=()=>js("sessionStorage.removeItem('sable-entry-v2')")
+ const clear=()=>js("sessionStorage.removeItem('sable-entry-v3')")
  const unlocked='!document.querySelector(".entry, [inert]") && document.documentElement.style.overflow!== "hidden"'
  const playing='document.querySelector(".entry video")?.currentTime > 0'
  for(const [width,height] of [[1440,900],[390,844]]){

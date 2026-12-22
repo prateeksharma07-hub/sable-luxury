@@ -29,11 +29,11 @@ The QA harness starts its own loopback preview on port 4179. It uses a temporary
 
 [View ten frames of the new cut](docs/instinct.jpg)
 
-The 10-second campaign plays once per tab session on the home page. Sound enables audio and captions. Skip intro or Escape enters the store immediately. Reduced motion, data saver, 2G and deep links bypass playback. A progress-aware startup timeout (4.5 seconds maximum) and a 14-second playback guard release the storefront on playback trouble. To repeat the intro, remove `sable-entry-v2` from session storage.
+The 10-second campaign plays once per tab session on the home page. Sound enables audio and captions. Skip intro or Escape enters the store immediately. Reduced motion, data saver, 2G and deep links bypass playback. A progress-aware startup timeout (4.5 seconds maximum) and a 14-second playback guard release the storefront on playback trouble. To repeat the intro, remove `sable-entry-v3` from session storage.
 
 Both players use the same edit. The intro selects 720p below 760 CSS pixels wide. Both players select 720p for 3G and otherwise use 1080p. Watch film also has a manual resolution switch that restarts playback.
 
-The opening and closing studies use the existing campaign photographs with camera moves and a moving light. The original 854 × 480 panther walk appears from 2.08 to 4.04 seconds, blended into the campaign still. A split view at 5.125 seconds shows the leather and walking model. The product profile enters at 7.625 seconds. The audio blends the original opening with a synthesized tonal bed. This is an edited film using mixed source resolutions. The 3D viewer remains separate.
+The opening and closing studies use the existing campaign photographs with camera moves and a moving light. From 1.50 to 5.67 seconds the full-length SABLE Overlord take shows the panther advancing beside the model. The train obscures the footwork. A low-angle boot and panther shot follows until 7.625 seconds, then the product profile. Both motion sources are 854 x 480, upscaled for delivery. The audio blends the original opening with a synthesized tonal bed. This is an edited film using mixed source resolutions. The 3D viewer remains separate.
 
 ## Explore
 
